@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>彩票记录本</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif}
+body{padding:max(14px,env(safe-area-inset-top)) 12px 60px}
+h1{font-size:19px;color:#5eead4;margin:0 0 10px}
+.card{background:#13201a;border:1px solid #22352c;border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:26px;font-weight:800;margin:4px 0}
+.pos{color:#4ade80}.neg{color:#f87171}
+label{display:block;font-size:12px;color:#9cb5a9;margin:9px 0 4px}
+input,select{width:100%;background:#0b1410;border:1px solid #2a4136;color:#fff;border-radius:9px;padding:10px;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#34d399}
+button{width:100%;background:#16a34a;color:#fff;border:0;border-radius:9px;padding:11px;font-size:15px;font-weight:600;margin-top:10px}
+button:active{opacity:.8}
+.btn2{background:#233a2f;color:#cde7dc;font-size:14px}
+.item{border-bottom:1px solid #1f3128;padding:10px 0;font-size:13px}
+.item:last-child{border-bottom:0}
+.tag{font-size:11px;padding:2px 8px;border-radius:12px;background:#1f3d2e;color:#6ee7b7}
+.miss{background:#3b2626;color:#fca5a5}
+.del,.fix{width:auto;background:none;color:#f87171;padding:0;margin:6px 8px 0 0;font-size:12px;font-weight:400}
+.fix{color:#5eead4}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.cell{aspect-ratio:1/1;border-radius:4px;background:#1d2d25}
+.hit{background:#22c55e;box-shadow:0 0 6px #22c55e88}
+.wait{background:transparent;border:1px dashed #4ade80}
+.hint{font-size:12px;color:#86efac;margin-top:6px;line-height:1.5}
+.small{font-size:12px;color:#8fa69b;line-height:1.7}
+.predict-nums{font-size:16px;font-weight:700;color:#fbbf24;letter-spacing:1px;margin:8px 0;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>🎰 彩票记录本</h1>
+
+<div class="card">
+  <div class="small">累计净盈亏</div>
+  <div id="net" class="big">0.00 元</div>
+  <div id="stat" class="small"></div>
+  <div id="typeStat" class="small" style="margin-top:6px"></div>
+</div>
+
+<div class="card">
+  <div style="font-weight:600;color:#a7f3d0;margin-bottom:6px">🔮 下期号码参考（历史冷热号随机生成）</div>
+  <label>选择彩种</label>
+  <select id="predType">
+    <option value="ssq">双色球</option>
+    <option value="dlt">大乐透</option>
+    <option value="kl8">快乐8</option>
+    <option value="qxc">七星彩</option>
+  </select>
+  <button class="btn2" onclick="generatePrediction()">🎲 生成一注参考号码</button>
+  <div class="predict-nums" id="predResult"></div>
+  <div class="hint">只是历史冷热号随机推荐，不能提高中奖概率。</div>
+</div>
+
+<div class="card">
+  <label>彩种</label>
+  <select id="type" onchange="autoFormatInput('myNums');autoFormatInput('drawNums')">
+    <option>双色球</option><option>大乐透</option><option>快乐8</option>
+    <option>七星彩</option><option>七乐彩</option><option>足彩14场</option><option>其他</option>
+  </select>
+  <label>日期</label><input id="date" type="date">
+  <label>期号</label><input id="issue" placeholder="如2026143">
+  <label>我买的号码</label>
+  <input id="myNums" placeholder="可直接输 03071218253109 或 3 7 12 18 25 31 9" onblur="autoFormatInput('myNums')">
+  <div class="hint">不用管空格和+号，离开输入框会自动补零、加空格、补+号。</div>
+
+  <label>开奖号码（可留空，后面自动抓或补开奖）</label>
+  <input id="drawNums" placeholder="开奖后填这里，同样自动整理格式" onblur="autoFormatInput('drawNums')">
+
+  <label>投入（元）</label><input id="cost" type="number" value="2" step="0.01">
+  <label>中奖金额（元，自动算固定奖；浮动奖手动填）</label><input id="win" type="number" value="0" step="0.01">
+  <button onclick="add()">保存记录</button>
+  <button class="btn2" onclick="syncAll()">🔄 更新开奖（自动抓取最新）</button>
+  <div class="hint" id="msg"></div>
+</div>
+
+<div class="card">
+  <div style="font-weight:600;color:#a7f3d0">命中分布</div>
+  <div class="grid" id="grid"></div>
+  <div class="small" style="margin-top:6px">绿格=中奖　暗格=未中　虚线=待开奖</div>
+</div>
+
+<div class="card">
+  <div style="font-weight:600;color:#a7f3d0;margin-bottom:6px">明细记录</div>
+  <div id="list"></div>
+</div>
+
+<div class="card">
+  <button class="btn2" onclick="exp()">复制备份数据</button>
+  <button class="btn2" onclick="imp()">粘贴导入备份</button>
+  <div class="hint" id="bmsg"></div>
+</div>
+
+<script>
+try{
+  var fe=window.frameElement;
+  if(fe){
+    fe.style.cssText='position:fixed !important;top:0 !important;left:0 !important;width:100vw !important;height:100vh !important;height:100dvh !important;z-index:999999 !important;background:#0b120f !important;border:0 !important;margin:0 !important;padding:0 !important;';
+  }
+}catch(e){}
+
+var DEFAULT_RECORDS = [
+  {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"","cost":10,"win":0,"detail":""},
+  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"","cost":2,"win":0,"detail":""},
+  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
+];
+
+var KEY='lotto_tool_v5', records=[];
+try{
+  var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v4') ||
+    localStorage.getItem('lotto_tool_v3') ||
+    localStorage.getItem('lotto_tool_v2') ||
+    localStorage.getItem('lotto_tool_v1');
+  if(saved){
+    records = JSON.parse(saved);
+  }else{
+    records = DEFAULT_RECORDS.slice();
+    localStorage.setItem(KEY, JSON.stringify(records));
+  }
+}catch(e){
+  records = DEFAULT_RECORDS.slice();
+}
+
+(function(){
+  var d=new Date();
+  document.getElementById('date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+})();
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(records)); }catch(e){} }
+function pad2(n){ n=Number(n); return (n<10?'0':'')+n; }
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function parseNums(s){ return (String(s||'').match(/\d+/g)||[]).map(Number); }
+
+function splitDigits(str, count, min, max){
+  str=String(str||'').replace(/\D/g,'');
+  if(str.length<count || str.length>count*2) return null;
+  var memo={};
+  function dfs(idx,k){
+    if(k===0) return idx===str.length ? [] : null;
+    if(idx>=str.length) return null;
+    var key=idx+'_'+k;
+    if(key in memo) return memo[key];
+
+    if(idx+1<str.length){
+      var two=str.substr(idx,2);
+      var v2=parseInt(two,10);
+      if(v2>=min && v2<=max){
+        var r2=dfs(idx+2,k-1);
+        if(r2){ memo[key]=[v2].concat(r2); return memo[key]; }
+      }
+      if(two.charAt(0)==='0'){
+        var v0=parseInt(two.charAt(1),10);
+        if(v0>=min && v0<=max && v0>0){
+          var r0=dfs(idx+2,k-1);
+          if(r0){ memo[key]=[v0].concat(r0); return memo[key]; }
+        }
+      }
+    }
+    var v1=parseInt(str.charAt(idx),10);
+    if(v1>=min && v1<=max){
+      var r1=dfs(idx+1,k-1);
+      if(r1){ memo[key]=[v1].concat(r1); return memo[key]; }
+    }
+    memo[key]=null;
+    return null;
+  }
+  return dfs(0,count);
+}
+
+function tokensToNums(part, count, min, max){
+  part=String(part||'').replace(/[^0-9\s,，、]/g,' ').trim();
+  if(!part) return null;
+  var parts=part.split(/[\s,，、]+/).filter(Boolean);
+  if(parts.length===count){
+    var nums=parts.map(function(p){ return parseInt(p,10); });
+    if(nums.every(function(n){ return !isNaN(n)&&n>=min&&n<=max; })) return nums;
+  }
+  if(parts.length===1){
+    return splitDigits(parts[0], count, min, max);
+  }
+  var all=part.replace(/\D/g,'');
+  return splitDigits(all, count, min, max);
+}
+
+function smartFormat(type, raw){
+  var s=String(raw||'').replace(/＋/g,'+').replace(/[^0-9+\s,，、]/g,' ').replace(/\s+/g,' ').trim();
+  if(!s) return '';
+
+  if(type==='七星彩'){
+    var p=s.split('+');
+    var left=(p[0]||'').replace(/\D/g,'');
+    var right=(p[1]||'').replace(/\D/g,'');
+    if(!right && left.length>=7){
+      right=left.slice(6,7);
+      left=left.slice(0,6);
+    }
+    left=left.slice(0,6);
+    right=right.slice(0,1);
+    return left.split('').join(' ') + (right!==''?' + '+right:'');
+  }
+
+  if(type==='足彩14场'){
+    var d=s.replace(/\D/g,'').slice(0,14);
+    return d.split('').join(' ');
+  }
+
+  if(type==='双色球'||type==='大乐透'||type==='快乐8'||type==='七乐彩'){
+    var leftCount,leftMin,leftMax,rightCount=0,rightMin=0,rightMax=0;
+    if(type==='双色球'){leftCount=6;leftMin=1;leftMax=33;rightCount=1;rightMin=1;rightMax=16;}
+    else if(type==='大乐透'){leftCount=5;leftMin=1;leftMax=35;rightCount=2;rightMin=1;rightMax=12;}
+    else if(type==='快乐8'){leftCount=10;leftMin=1;leftMax=80;}
+    else if(type==='七乐彩'){leftCount=7;leftMin=1;leftMax=30;}
+
+    var hasPlus=s.indexOf('+')>=0;
+    var leftStr=s,rightStr='';
+    if(hasPlus){
+      var pp=s.split('+');
+      leftStr=pp[0];rightStr=pp[1]||'';
+    }
+
+    if(rightCount>0){
+      var leftNums=null,rightNums=null;
+      if(hasPlus){
+        leftNums=tokensToNums(leftStr,leftCount,leftMin,leftMax);
+        rightNums=tokensToNums(rightStr,rightCount,rightMin,rightMax);
+      }else{
+        var marks=s.split(/[\s,，、]+/).filter(Boolean);
+        if(marks.length===leftCount+rightCount){
+          var l=marks.slice(0,leftCount).map(function(x){return parseInt(x,10);});
+          var r=marks.slice(leftCount).map(function(x){return parseInt(x,10);});
+          if(l.every(function(n){return n>=leftMin&&n<=leftMax;}) &&
+             r.every(function(n){return n>=rightMin&&n<=rightMax;})){
+            leftNums=l;rightNums=r;
+          }
+        }
+        if(!leftNums){
+          var combined=tokensToNums(s,leftCount+rightCount,0,99);
+          if(combined){
+            var l2=combined.slice(0,leftCount);
+            var r2=combined.slice(leftCount);
+            if(l2.every(function(n){return n>=leftMin&&n<=leftMax;}) &&
+               r2.every(function(n){return n>=rightMin&&n<=rightMax;})){
+              leftNums=l2;rightNums=r2;
+            }
+          }
+        }
+      }
+      if(leftNums&&rightNums){
+        return leftNums.map(pad2).join(' ')+' + '+rightNums.map(pad2).join(' ');
+      }
+      return s;
+    }else{
+      var nums=null;
+      var marks2=s.split(/[\s,，、]+/).filter(Boolean);
+      if(marks2.length===leftCount){
+        var tmp=marks2.map(function(x){return parseInt(x,10);});
+        if(tmp.every(function(n){return n>=leftMin&&n<=leftMax;})) nums=tmp;
+      }
+      if(!nums) nums=tokensToNums(s,leftCount,leftMin,leftMax);
+      if(nums) return nums.map(pad2).join(' ');
+      return s;
+    }
+  }
+  return s;
+}
+
+function autoFormatInput(id){
+  var el=document.getElementById(id);
+  var type=document.getElementById('type').value;
+  var v=el.value.trim();
+  if(!v) return;
+  el.value=smartFormat(type,v);
+}
+
+function splitPlus(s){
+  var str=String(s||'').replace(/[＋]/g,'+');
+  if(str.indexOf('+')>=0){
+    var p=str.split('+');
+    return {left:parseNums(p[0]), right:parseNums(p[1])};
+  }
+  return {left:parseNums(str), right:[]};
+}
+
+var PROXY='https://corsproxy.io/?url=';
+var API_CFG={
+  '双色球':{type:'rtt',code:'ssq'},
+  '大乐透':{type:'sporttery',gameNo:'85'},
+  '七星彩':{type:'sporttery',gameNo:'04'},
+  '快乐8':{type:'rtt',code:'kl8'},
+  '七乐彩':{type:'rtt',code:'qlc'}
+};
+function fetchWithProxy(url){ return fetch(PROXY+encodeURIComponent(url)).then(function(r){return r.json();}); }
+
+function fetchLotteryDraw(type){
+  var cfg=API_CFG[type];
+  if(!cfg) return Promise.reject('该彩种暂不支持自动抓取，请手动填开奖号');
+  if(cfg.type==='rtt'){
+    var url='https://www.mxnzp.com/api/lottery/common/latest?code='+cfg.code;
+    return fetchWithProxy(url).then(function(j){
+      if(j.code!==1) throw new Error(j.msg||'接口返回异常');
+      var d=j.data;
+      return {issue:d.expect, drawNums:d.openCode};
+    });
+  }
+  if(cfg.type==='sporttery'){
+    var url='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+cfg.gameNo+'&provinceId=0&pageSize=1&isVerify=1&pageNo=1';
+    return fetchWithProxy(url).then(function(j){
+      var list=j.value&&j.value.list;
+      if(!list||!list.length) throw new Error('体彩接口无数据');
+      var item=list[0];
+      return {issue:item.lotteryDrawNum, drawNums:String(item.lotteryDrawResult).replace(/ /g,'')};
+    });
+  }
+  return Promise.reject('未知配置');
+}
+
+function syncAll(){
+  var pending=records.filter(function(r){return !r.drawNums;});
+  if(!pending.length){ document.getElementById('msg').textContent='没有待开奖的记录。'; return; }
+  document.getElementById('msg').textContent='正在抓取开奖号...';
+  var chain=Promise.resolve(), updated=0, failed=0;
+  pending.forEach(function(r){
+    chain=chain.then(function(){
+      return fetchLotteryDraw(r.type).then(function(res){
+        r.drawNums=smartFormat(r.type,res.drawNums);
+        r.issue=r.issue||res.issue;
+        var result=autoPrize(r.type,r.myNums,r.drawNums);
+        if(result){
+          r.detail=result.detail;
+          if(!result.isFloat) r.win=result.win;
+        }
+        updated++;
+      }).catch(function(err){ failed++; console.warn(r.type,err); });
+    });
+  });
+  chain.then(function(){
+    save(); render();
+    document.getElementById('msg').textContent='更新完成：成功 '+updated+' 条'+(failed?('，失败 '+failed+' 条'):'');
+  });
+}
+
+function autoPrize(type,my,draw){
+  if(!my||!draw) return null;
+  my=smartFormat(type,my);
+  draw=smartFormat(type,draw);
+
+  if(type==='双色球'){
+    var a=splitPlus(my), b=splitPlus(draw);
+    var myRed=a.left.slice(0,6), myBlue=a.right.length?a.right[0]:a.left[6];
+    var drRed=b.left.slice(0,6), drBlue=b.right.length?b.right[0]:b.left[6];
+    if(myRed.length<6||drRed.length<6||myBlue==null||drBlue==null) return {win:0,detail:'号码格式不对'};
+    var r=myRed.filter(function(x){return drRed.indexOf(x)>=0;}).length;
+    var bl=myBlue===drBlue;
+    var detail='红中'+r+'个，蓝'+(bl?'中':'未中')+'；';
+    if(r===6&&bl) return {win:0,isFloat:true,detail:detail+'一等奖(浮动)，请手动填奖金'};
+    if(r===6&&!bl) return {win:0,isFloat:true,detail:detail+'二等奖(浮动)，请手动填奖金'};
+    var win=0;
+    if(r===5&&bl) win=3000;
+    else if((r===5&&!bl)||(r===4&&bl)) win=200;
+    else if((r===4&&!bl)||(r===3&&bl)) win=10;
+    else if(bl&&r<=2) win=5;
+    detail+=win>0?('中奖'+win+'元'):'未中奖';
+    return {win:win,detail:detail};
+  }
+  if(type==='大乐透'){
+    var a=splitPlus(my), b=splitPlus(draw);
+    var mf=a.left.slice(0,5), mb=a.right.length?a.right.slice(0,2):a.left.slice(5,7);
+    var df=b.left.slice(0,5), db=b.right.length?b.right.slice(0,2):b.left.slice(5,7);
+    if(mf.length<5||mb.length<2||df.length<5||db.length<2) return {win:0,detail:'号码格式不对'};
+    var f=mf.filter(function(x){return df.indexOf(x)>=0;}).length;
+    var bk=mb.filter(function(x){return db.indexOf(x)>=0;}).length;
+    var detail='前区中'+f+'个，后区中'+bk+'个；';
+    if(f===5&&bk===2) return {win:0,isFloat:true,detail:detail+'一等奖(浮动)，请手动填奖金'};
+    if(f===5&&bk===1) return {win:0,isFloat:true,detail:detail+'二等奖(浮动)，请手动填奖金'};
+    var win=0;
+    if(f===5&&bk===0) win=10000;
+    else if(f===4&&bk===2) win=3000;
+    else if(f===4&&bk===1) win=300;
+    else if(f===3&&bk===2) win=200;
+    else if(f===4&&bk===0) win=100;
+    else if((f===3&&bk===1)||(f===2&&bk===2)) win=15;
+    else if((f===3&&bk===0)||(f===2&&bk===1)||(f===1&&bk===2)||(f===0&&bk===2)) win=5;
+    detail+=win>0?('中奖'+win+'元'):'未中奖';
+    return {win:win,detail:detail};
+  }
+  if(type==='快乐8'){
+    var a=parseNums(my), b=parseNums(draw);
+    var hit=a.filter(function(x){return b.indexOf(x)>=0;}).length;
+    var detail='命中'+hit+'个；', win=0;
+    if(a.length===10){
+      if(hit===10) return {win:0,isFloat:true,detail:detail+'选十中十(浮动500万封顶)，请手动确认'};
+      if(hit===9) win=8000;
+      else if(hit===8) win=800;
+      else if(hit===7) win=80;
+      else if(hit===6) win=5;
+      else if(hit===5) win=3;
+      else if(hit===0) win=2;
+    }
+    detail+=win>0?('中奖'+win+'元'):'未中奖';
+    return {win:win,detail:detail};
+  }
+  var a=parseNums(my), b=parseNums(draw);
+  var hit=a.filter(function(x){return b.indexOf(x)>=0;}).length;
+  return {win:0,detail:'命中'+hit+'个（该彩种请手动填奖金）'};
+}
+
+function add(){
+  var type=document.getElementById('type').value;
+  var my=smartFormat(type,document.getElementById('myNums').value.trim());
+  var draw=smartFormat(type,document.getElementById('drawNums').value.trim());
+  document.getElementById('myNums').value=my;
+  document.getElementById('drawNums').value=draw;
+
+  var inputWin=Number(document.getElementById('win').value||0);
+  if(!my){ alert('填一下你买的号码'); return; }
+
+  var res=draw?autoPrize(type,my,draw):null, win=inputWin, detail='';
+  if(res){
+    detail=res.detail;
+    if(res.isFloat){
+      if(inputWin<=0){
+        document.getElementById('msg').textContent=res.detail+'（请把实际奖金填到中奖金额再保存）';
+        return;
+      }
+    }else win=res.win;
+  }
+  records.push({
+    id:Date.now(), type:type, date:document.getElementById('date').value,
+    issue:document.getElementById('issue').value.trim(), myNums:my, drawNums:draw,
+    cost:Number(document.getElementById('cost').value||0), win:win, detail:detail
+  });
+  save(); render();
+  document.getElementById('myNums').value='';
+  document.getElementById('drawNums').value='';
+  document.getElementById('issue').value='';
+  document.getElementById('win').value=0;
+  document.getElementById('cost').value=2;
+  document.getElementById('msg').textContent='已保存'+(detail?('：'+detail):'');
+}
+function del(id){
+  if(!confirm('删除这条？')) return;
+  records=records.filter(function(r){return r.id!==id;});
+  save(); render();
+}
+function fix(id){
+  var r=records.find(function(x){return x.id===id;});
+  if(!r) return;
+  var draw=prompt('输入开奖号码：',r.drawNums||'');
+  if(!draw) return;
+  draw=smartFormat(r.type,draw);
+  var res=autoPrize(r.type,r.myNums,draw), win=0;
+  if(res){
+    if(res.isFloat){
+      var w=prompt(res.detail+'\n输入实际中奖金额：','0');
+      win=Number(w||0);
+    }else win=res.win;
+    r.detail=res.detail;
+  }
+  r.drawNums=draw; r.win=win; save(); render();
+}
+
+function render(){
+  var cost=0,win=0,done=0,hits=0,typeMap={};
+  records.forEach(function(r){
+    cost+=Number(r.cost)||0; win+=Number(r.win)||0;
+    if(r.drawNums||Number(r.win)>0){ done++; if(Number(r.win)>0) hits++; }
+    if(!typeMap[r.type]) typeMap[r.type]={cost:0,win:0,n:0};
+    typeMap[r.type].cost+=Number(r.cost)||0;
+    typeMap[r.type].win+=Number(r.win)||0;
+    typeMap[r.type].n++;
+  });
+  var net=win-cost, n=document.getElementById('net');
+  n.textContent=(net>=0?'+':'')+net.toFixed(2)+' 元';
+  n.className='big '+(net>=0?'pos':'neg');
+  var rate=done?(hits/done*100).toFixed(1):'0.0';
+  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 命中率 '+rate+'%';
+  var ts='';
+  Object.keys(typeMap).forEach(function(k){
+    var t=typeMap[k];
+    ts+=k+'：'+t.n+'期，净'+(t.win-t.cost>=0?'+':'')+(t.win-t.cost).toFixed(0)+'　';
+  });
+  document.getElementById('typeStat').textContent=ts;
+
+  var grid=document.getElementById('grid'); grid.innerHTML='';
+  records.slice(-60).forEach(function(r){
+    var d=document.createElement('div');
+    var drawn=!!(r.drawNums||Number(r.win)>0);
+    d.className='cell '+(drawn?(Number(r.win)>0?'hit':''):'wait');
+    grid.appendChild(d);
+  });
+
+  var list=document.getElementById('list'); list.innerHTML='';
+  if(!records.length) list.innerHTML='<div class="small">还没有记录</div>';
+  records.slice().reverse().forEach(function(r){
+    var drawn=!!(r.drawNums||Number(r.win)>0), hit=Number(r.win)>0;
+    var div=document.createElement('div'); div.className='item';
+    div.innerHTML=
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!hit?'miss':'')+'">'+(!drawn?'待开奖':(hit?'中 '+r.win+' 元':'未中'))+'</span></div>'+
+      '<div style="margin:5px 0;color:#cfe4da">我买：'+esc(r.myNums)+'</div>'+
+      (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
+      (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
+      '<div class="small">投入 '+r.cost+'元 ｜ 奖金 '+r.win+'元</div>'+
+      (drawn?'':'<button class="fix" onclick="fix('+r.id+')">补开奖</button>')+
+      '<button class="del" onclick="del('+r.id+')">删除</button>';
+    list.appendChild(div);
+  });
+}
+
+function weightedSample(freqObj, count, min, max){
+  var weights=[];
+  for(var n=min;n<=max;n++) weights.push({num:n,w:(freqObj[n]||0)+1});
+  weights.sort(function(a,b){return b.w-a.w;});
+  var poolSize=Math.max(count,Math.floor(weights.length*0.6));
+  var pool=weights.slice(0,poolSize);
+  var picked=[];
+  while(picked.length<count){
+    var idx=Math.floor(Math.random()*pool.length);
+    var num=pool[idx].num;
+    if(picked.indexOf(num)<0) picked.push(num);
+  }
+  return picked.sort(function(a,b){return a-b;});
+}
+function randomPick(count,min,max){
+  var res=[];
+  while(res.length<count){
+    var n=min+Math.floor(Math.random()*(max-min+1));
+    if(res.indexOf(n)<0) res.push(n);
+  }
+  return res.sort(function(a,b){return a-b;});
+}
+function generatePrediction(){
+  var type=document.getElementById('predType').value;
+  var resultEl=document.getElementById('predResult');
+  resultEl.textContent='正在获取历史数据...';
+
+  if(type==='ssq'){
+    fetchWithProxy('https://www.mxnzp.com/api/lottery/common/history?code=ssq&size=30').then(function(j){
+      if(j.code!==1||!j.data||!j.data.length) throw new Error('无数据');
+      var reds={}, blues={};
+      j.data.forEach(function(item){
+        var p=item.openCode.split('+');
+        parseNums(p[0]).forEach(function(n){ reds[n]=(reds[n]||0)+1; });
+        if(p[1]) blues[parseNums(p[1])[0]]=(blues[parseNums(p[1])[0]]||0)+1;
+      });
+      var redPool=weightedSample(reds,6,1,33);
+      var bluePool=weightedSample(blues,1,1,16);
+      resultEl.textContent='🔴 '+redPool.map(pad2).join(' ')+'  🔵 '+pad2(bluePool[0]);
+    }).catch(function(){
+      resultEl.textContent='获取失败，随机：🔴 '+randomPick(6,1,33).map(pad2).join(' ')+'  🔵 '+pad2(randomPick(1,1,16)[0]);
+    });
+  } else if(type==='dlt'){
+    fetchWithProxy('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1').then(function(j){
+      var list=j.value&&j.value.list;
+      if(!list||!list.length) throw new Error('无数据');
+      var front={}, back={};
+      list.forEach(function(item){
+        var s=String(item.lotteryDrawResult).replace(/ /g,'');
+        var f=parseNums(s.slice(0,10)), b=parseNums(s.slice(10));
+        f.forEach(function(n){ front[n]=(front[n]||0)+1; });
+        b.forEach(function(n){ back[n]=(back[n]||0)+1; });
+      });
+      var fp=weightedSample(front,5,1,35);
+      var bp=weightedSample(back,2,1,12);
+      resultEl.textContent='前区 '+fp.map(pad2).join(' ')+'  +  后区 '+bp.map(pad2).join(' ');
+    }).catch(function(){
+      resultEl.textContent='获取失败，随机：前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
+    });
+  } else if(type==='kl8'){
+    fetchWithProxy('https://www.mxnzp.com/api/lottery/common/history?code=kl8&size=30').then(function(j){
+      if(j.code!==1||!j.data||!j.data.length) throw new Error('无数据');
+      var freq={};
+      j.data.forEach(function(item){
+        parseNums(item.openCode).forEach(function(n){ freq[n]=(freq[n]||0)+1; });
+      });
+      var pool=weightedSample(freq,10,1,80);
+      resultEl.textContent=pool.map(pad2).join(' ');
+    }).catch(function(){
+      resultEl.textContent='获取失败，随机：'+randomPick(10,1,80).map(pad2).join(' ');
+    });
+  } else if(type==='qxc'){
+    fetchWithProxy('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=04&provinceId=0&pageSize=30&isVerify=1&pageNo=1').then(function(j){
+      var list=j.value&&j.value.list;
+      if(!list||!list.length) throw new Error('无数据');
+      var arr=String(list[0].lotteryDrawResult).replace(/\D/g,'').split('').slice(0,7);
+      resultEl.textContent=arr.slice(0,6).join(' ')+' + '+arr[6];
+    }).catch(function(){
+      var arr=randomPick(7,0,9);
+      resultEl.textContent=arr.slice(0,6).join(' ')+' + '+arr[6];
+    });
+  }
+}
+
+function exp(){
+  var t=JSON.stringify(records);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(t).then(function(){
+      document.getElementById('bmsg').textContent='已复制，粘贴到备忘录保存。';
+    },function(){prompt('复制保存：',t);});
+  }else prompt('复制保存：',t);
+}
+function imp(){
+  var t=prompt('粘贴备份JSON：');
+  if(!t) return;
+  try{
+    var arr=JSON.parse(t);
+    if(Array.isArray(arr)){records=arr;save();render();document.getElementById('bmsg').textContent='导入成功';}
+    else alert('格式不对');
+  }catch(e){alert('解析失败');}
+}
+
+render();
+</script>
+</body>
+</html>
