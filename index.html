@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif}
-body{padding:max(14px,env(safe-area-inset-top)) 12px 60px}
+body{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 12px 60px}
 h1{font-size:19px;color:#5eead4;margin:0 0 10px}
 .card{background:#13201a;border:1px solid #22352c;border-radius:14px;padding:14px;margin-bottom:12px}
 .big{font-size:26px;font-weight:800;margin:4px 0}
@@ -24,7 +24,7 @@ button:active{opacity:.8}
 .miss{background:#3b2626;color:#fca5a5}
 .del,.fix{width:auto;background:none;color:#f87171;padding:0;margin:6px 8px 0 0;font-size:12px;font-weight:400}
 .fix{color:#5eead4}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px;max-width:320px}
 .cell{aspect-ratio:1/1;border-radius:4px;background:#1d2d25}
 .hit{background:#22c55e;box-shadow:0 0 6px #22c55e88}
 .wait{background:transparent;border:1px dashed #4ade80}
@@ -66,23 +66,23 @@ button:active{opacity:.8}
   <label>日期</label><input id="date" type="date">
   <label>期号</label><input id="issue" placeholder="如2026143">
   <label>我买的号码</label>
-  <input id="myNums" placeholder="可直接输 03071218253109 或 3 7 12 18 25 31 9" onblur="autoFormatInput('myNums')">
-  <div class="hint">不用管空格和+号，离开输入框会自动补零、加空格、补+号。</div>
+  <input id="myNums" placeholder="可直接输 3168254 或 3 1 6 8 2 5 + 4" onblur="autoFormatInput('myNums')">
+  <div class="hint">不用管空格和+号，离开输入框会自动补零、加空格、补+号；七星彩特别号支持两位（如13）。</div>
 
   <label>开奖号码（可留空，后面自动抓或补开奖）</label>
-  <input id="drawNums" placeholder="开奖后填这里，同样自动整理格式" onblur="autoFormatInput('drawNums')">
+  <input id="drawNums" placeholder="开奖后填这里" onblur="autoFormatInput('drawNums')">
 
   <label>投入（元）</label><input id="cost" type="number" value="2" step="0.01">
   <label>中奖金额（元，自动算固定奖；浮动奖手动填）</label><input id="win" type="number" value="0" step="0.01">
   <button onclick="add()">保存记录</button>
-  <button class="btn2" onclick="syncAll()">🔄 更新开奖（自动抓取最新）</button>
+  <button class="btn2" onclick="syncAll()">🔄 更新开奖（按你填的期号抓取）</button>
   <div class="hint" id="msg"></div>
 </div>
 
 <div class="card">
-  <div style="font-weight:600;color:#a7f3d0">命中分布</div>
+  <div style="font-weight:600;color:#a7f3d0">命中分布（最近60条）</div>
   <div class="grid" id="grid"></div>
-  <div class="small" style="margin-top:6px">绿格=中奖　暗格=未中　虚线=待开奖</div>
+  <div class="small" style="margin-top:6px">绿格=中奖　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
 </div>
 
 <div class="card">
@@ -97,22 +97,17 @@ button:active{opacity:.8}
 </div>
 
 <script>
-try{
-  var fe=window.frameElement;
-  if(fe){
-    fe.style.cssText='position:fixed !important;top:0 !important;left:0 !important;width:100vw !important;height:100vh !important;height:100dvh !important;z-index:999999 !important;background:#0b120f !important;border:0 !important;margin:0 !important;padding:0 !important;';
-  }
-}catch(e){}
-
 var DEFAULT_RECORDS = [
   {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"","cost":10,"win":0,"detail":""},
   {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"","cost":2,"win":0,"detail":""},
   {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
 ];
 
-var KEY='lotto_tool_v5', records=[];
+var KEY='lotto_tool_v7', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v6') ||
+    localStorage.getItem('lotto_tool_v5') ||
     localStorage.getItem('lotto_tool_v4') ||
     localStorage.getItem('lotto_tool_v3') ||
     localStorage.getItem('lotto_tool_v2') ||
@@ -197,11 +192,11 @@ function smartFormat(type, raw){
     var left=(p[0]||'').replace(/\D/g,'');
     var right=(p[1]||'').replace(/\D/g,'');
     if(!right && left.length>=7){
-      right=left.slice(6,7);
+      right=left.slice(6);
       left=left.slice(0,6);
     }
     left=left.slice(0,6);
-    right=right.slice(0,1);
+    right=right.slice(0,2);
     return left.split('').join(' ') + (right!==''?' + '+right:'');
   }
 
@@ -287,61 +282,78 @@ function splitPlus(s){
   return {left:parseNums(str), right:[]};
 }
 
+function splitQxc(s){
+  var str=String(s||'').replace(/＋/g,'+').trim();
+  var p=str.split('+');
+  var left=(p[0]||'').replace(/\D/g,'');
+  var right=(p[1]||'').replace(/\D/g,'');
+  if(!right && left.length>=7){
+    right=left.slice(6);
+    left=left.slice(0,6);
+  }
+  return {
+    front:left.slice(0,6).split(''),
+    special:right.slice(0,2)
+  };
+}
+
 var PROXY='https://corsproxy.io/?url=';
-var API_CFG={
-  '双色球':{type:'rtt',code:'ssq'},
-  '大乐透':{type:'sporttery',gameNo:'85'},
-  '七星彩':{type:'sporttery',gameNo:'04'},
-  '快乐8':{type:'rtt',code:'kl8'},
-  '七乐彩':{type:'rtt',code:'qlc'}
-};
 function fetchWithProxy(url){ return fetch(PROXY+encodeURIComponent(url)).then(function(r){return r.json();}); }
 
-function fetchLotteryDraw(type){
-  var cfg=API_CFG[type];
-  if(!cfg) return Promise.reject('该彩种暂不支持自动抓取，请手动填开奖号');
-  if(cfg.type==='rtt'){
-    var url='https://www.mxnzp.com/api/lottery/common/latest?code='+cfg.code;
+function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
+
+function fetchDrawByIssue(type, issue){
+  var tail=issueTail(issue);
+  if(type==='双色球' || type==='快乐8' || type==='七乐彩'){
+    var map={'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
+    var url='https://www.mxnzp.com/api/lottery/common/history?code='+map[type]+'&size=30';
     return fetchWithProxy(url).then(function(j){
-      if(j.code!==1) throw new Error(j.msg||'接口返回异常');
-      var d=j.data;
-      return {issue:d.expect, drawNums:d.openCode};
+      if(j.code!==1||!j.data||!j.data.length) throw new Error('无历史数据');
+      var arr=j.data;
+      var hit=arr.find(function(x){ return issueTail(x.expect)===tail; }) || (tail?null:arr[0]);
+      if(!hit) throw new Error('没找到期号 '+issue+' 的开奖');
+      return {issue:hit.expect, drawNums:hit.openCode};
     });
   }
-  if(cfg.type==='sporttery'){
-    var url='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+cfg.gameNo+'&provinceId=0&pageSize=1&isVerify=1&pageNo=1';
+  if(type==='大乐透' || type==='七星彩'){
+    var gameNo=type==='大乐透'?'85':'04';
+    var url='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=30&isVerify=1&pageNo=1';
     return fetchWithProxy(url).then(function(j){
       var list=j.value&&j.value.list;
       if(!list||!list.length) throw new Error('体彩接口无数据');
-      var item=list[0];
-      return {issue:item.lotteryDrawNum, drawNums:String(item.lotteryDrawResult).replace(/ /g,'')};
+      var hit=list.find(function(x){ return issueTail(x.lotteryDrawNum)===tail; }) || (tail?null:list[0]);
+      if(!hit) throw new Error('没找到期号 '+issue+' 的开奖');
+      return {issue:hit.lotteryDrawNum, drawNums:String(hit.lotteryDrawResult).replace(/ /g,'')};
     });
   }
-  return Promise.reject('未知配置');
+  return Promise.reject('该彩种暂不支持自动抓取');
 }
 
 function syncAll(){
   var pending=records.filter(function(r){return !r.drawNums;});
   if(!pending.length){ document.getElementById('msg').textContent='没有待开奖的记录。'; return; }
-  document.getElementById('msg').textContent='正在抓取开奖号...';
-  var chain=Promise.resolve(), updated=0, failed=0;
+  document.getElementById('msg').textContent='正在按填写的期号抓取开奖...';
+  var chain=Promise.resolve(), updated=0, failed=0, errs=[];
   pending.forEach(function(r){
     chain=chain.then(function(){
-      return fetchLotteryDraw(r.type).then(function(res){
+      return fetchDrawByIssue(r.type, r.issue).then(function(res){
         r.drawNums=smartFormat(r.type,res.drawNums);
-        r.issue=r.issue||res.issue;
+        if(!r.issue) r.issue=res.issue;
         var result=autoPrize(r.type,r.myNums,r.drawNums);
         if(result){
           r.detail=result.detail;
           if(!result.isFloat) r.win=result.win;
         }
         updated++;
-      }).catch(function(err){ failed++; console.warn(r.type,err); });
+      }).catch(function(err){
+        failed++;
+        errs.push(r.type+(r.issue?'('+r.issue+')':'')+':'+err.message);
+      });
     });
   });
   chain.then(function(){
     save(); render();
-    document.getElementById('msg').textContent='更新完成：成功 '+updated+' 条'+(failed?('，失败 '+failed+' 条'):'');
+    document.getElementById('msg').textContent='更新完成：成功 '+updated+' 条'+(failed?('，失败 '+failed+' 条（'+errs.join('；')+'）'):'');
   });
 }
 
@@ -349,6 +361,32 @@ function autoPrize(type,my,draw){
   if(!my||!draw) return null;
   my=smartFormat(type,my);
   draw=smartFormat(type,draw);
+
+  if(type==='七星彩'){
+    var aq=splitQxc(my), bq=splitQxc(draw);
+    if(aq.front.length<6 || bq.front.length<6 || aq.special==='' || bq.special===''){
+      return {win:0, detail:'七星彩格式不对（需前6位+特别号）'};
+    }
+    var posHits=0, maxRun=0, curRun=0;
+    for(var qi=0; qi<6; qi++){
+      if(aq.front[qi]===bq.front[qi]){
+        posHits++; curRun++; if(curRun>maxRun) maxRun=curRun;
+      }else{
+        curRun=0;
+      }
+    }
+    var spHit = aq.special===bq.special;
+    var detail='前6位同位中'+posHits+'个(最长连中'+maxRun+'位)，特别号'+(spHit?'中':'未中')+'（你'+aq.special+'/开'+bq.special+'）；';
+    var win=0, isFloat=false;
+    if(posHits===6 && spHit){ isFloat=true; detail+='一等奖(浮动)，请手动填奖金'; }
+    else if(posHits===6 && !spHit){ isFloat=true; detail+='二等奖(浮动)，请手动填奖金'; }
+    else if(maxRun>=5 && spHit){ win=3000; detail+='三等奖3000元'; }
+    else if(maxRun>=5 || (maxRun>=4 && spHit)){ win=300; detail+='四等奖300元'; }
+    else if(maxRun>=4 || (maxRun>=3 && spHit)){ win=20; detail+='五等奖20元'; }
+    else if(maxRun>=3 || (maxRun>=2 && spHit) || spHit){ win=5; detail+='六等奖5元'; }
+    else { detail+='未中奖'; }
+    return {win:win, isFloat:isFloat, detail:detail};
+  }
 
   if(type==='双色球'){
     var a=splitPlus(my), b=splitPlus(draw);
@@ -443,16 +481,23 @@ function add(){
   document.getElementById('cost').value=2;
   document.getElementById('msg').textContent='已保存'+(detail?('：'+detail):'');
 }
+
 function del(id){
   if(!confirm('删除这条？')) return;
   records=records.filter(function(r){return r.id!==id;});
   save(); render();
 }
+
 function fix(id){
   var r=records.find(function(x){return x.id===id;});
   if(!r) return;
-  var draw=prompt('输入开奖号码：',r.drawNums||'');
-  if(!draw) return;
+  var draw=prompt('输入开奖号码（留空可恢复待开奖）：',r.drawNums||'');
+  if(draw===null) return;
+  draw=draw.trim();
+  if(!draw){
+    r.drawNums=''; r.win=0; r.detail='';
+    save(); render(); return;
+  }
   draw=smartFormat(r.type,draw);
   var res=autoPrize(r.type,r.myNums,draw), win=0;
   if(res){
@@ -506,7 +551,7 @@ function render(){
       (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
       (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
       '<div class="small">投入 '+r.cost+'元 ｜ 奖金 '+r.win+'元</div>'+
-      (drawn?'':'<button class="fix" onclick="fix('+r.id+')">补开奖</button>')+
+      '<button class="fix" onclick="fix('+r.id+')">'+(drawn?'修改开奖/重算':'补开奖')+'</button>'+
       '<button class="del" onclick="del('+r.id+')">删除</button>';
     list.appendChild(div);
   });
@@ -534,6 +579,7 @@ function randomPick(count,min,max){
   }
   return res.sort(function(a,b){return a-b;});
 }
+
 function generatePrediction(){
   var type=document.getElementById('predType').value;
   var resultEl=document.getElementById('predResult');
@@ -587,11 +633,14 @@ function generatePrediction(){
     fetchWithProxy('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=04&provinceId=0&pageSize=30&isVerify=1&pageNo=1').then(function(j){
       var list=j.value&&j.value.list;
       if(!list||!list.length) throw new Error('无数据');
-      var arr=String(list[0].lotteryDrawResult).replace(/\D/g,'').split('').slice(0,7);
-      resultEl.textContent=arr.slice(0,6).join(' ')+' + '+arr[6];
+      var raw=String(list[0].lotteryDrawResult).replace(/[^0-9]/g,'');
+      var front=raw.slice(0,6).split('');
+      var sp=raw.slice(6).slice(0,2);
+      resultEl.textContent=front.join(' ')+' + '+sp;
     }).catch(function(){
-      var arr=randomPick(7,0,9);
-      resultEl.textContent=arr.slice(0,6).join(' ')+' + '+arr[6];
+      var front=randomPick(6,0,9).map(String);
+      var sp=String(randomPick(1,0,14)[0]);
+      resultEl.textContent=front.join(' ')+' + '+sp;
     });
   }
 }
