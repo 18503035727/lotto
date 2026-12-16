@@ -18,19 +18,22 @@ input:focus,select:focus{border-color:#34d399}
 button{width:100%;background:#16a34a;color:#fff;border:0;border-radius:9px;padding:11px;font-size:15px;font-weight:600;margin-top:10px}
 button:active{opacity:.8}
 .btn2{background:#233a2f;color:#cde7dc;font-size:14px}
-.item{border-bottom:1px solid #1f3128;padding:10px 0;font-size:13px}
-.item:last-child{border-bottom:0}
-.tag{font-size:11px;padding:2px 8px;border-radius:12px;background:#1f3d2e;color:#6ee7b7}
+.item{border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #263a30;border-left-width:5px;background:#13201a;font-size:13px}
+.item.t-ssq{border-left-color:#ef4444;background:linear-gradient(90deg,#2a1518,#13201a 65%)}
+.item.t-dlt{border-left-color:#06b6d4;background:linear-gradient(90deg,#10242a,#13201a 65%)}
+.item.t-kl8{border-left-color:#8b5cf6;background:linear-gradient(90deg,#1c172a,#13201a 65%)}
+.item.t-qxc{border-left-color:#f59e0b;background:linear-gradient(90deg,#282012,#13201a 65%)}
+.item.t-qlc{border-left-color:#22c55e;background:linear-gradient(90deg,#12261a,#13201a 65%)}
+.item.t-other{border-left-color:#64748b;background:#13201a}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tag{font-size:11px;padding:2px 8px;border-radius:12px;background:#1f3d2e;color:#6ee7b7;white-space:nowrap}
 .miss{background:#3b2626;color:#fca5a5}
-.del,.fix{width:auto;background:none;color:#f87171;padding:0;margin:6px 8px 0 0;font-size:12px;font-weight:400}
+.wait-tag{background:#3a3218;color:#fde68a}
+.del,.fix{width:auto;background:none;color:#f87171;padding:0;margin:6px 10px 0 0;font-size:12px;font-weight:400}
 .fix{color:#5eead4}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px;max-width:320px}
-.cell{aspect-ratio:1/1;border-radius:4px;background:#1d2d25}
-.hit{background:#22c55e;box-shadow:0 0 6px #22c55e88}
-.wait{background:transparent;border:1px dashed #4ade80}
 .hint{font-size:12px;color:#86efac;margin-top:6px;line-height:1.5}
 .small{font-size:12px;color:#8fa69b;line-height:1.7}
-.predict-nums{font-size:16px;font-weight:700;color:#fbbf24;letter-spacing:1px;margin:8px 0;line-height:1.6}
+.predict-nums{font-size:15px;font-weight:700;color:#fbbf24;letter-spacing:1px;margin:8px 0;line-height:1.6;word-break:break-all}
 </style>
 </head>
 <body>
@@ -44,7 +47,7 @@ button:active{opacity:.8}
 </div>
 
 <div class="card">
-  <div style="font-weight:600;color:#a7f3d0;margin-bottom:6px">🔮 下期号码参考（历史冷热号随机生成）</div>
+  <div style="font-weight:600;color:#a7f3d0;margin-bottom:6px">🔮 下期号码参考（按往期开奖历史加权生成）</div>
   <label>选择彩种</label>
   <select id="predType">
     <option value="ssq">双色球</option>
@@ -52,9 +55,9 @@ button:active{opacity:.8}
     <option value="kl8">快乐8</option>
     <option value="qxc">七星彩</option>
   </select>
-  <button class="btn2" onclick="generatePrediction()">🎲 生成一注参考号码</button>
+  <button class="btn2" onclick="generatePrediction()">🎲 按历史冷热+遗漏生成一注</button>
   <div class="predict-nums" id="predResult"></div>
-  <div class="hint">只是历史冷热号随机推荐，不能提高中奖概率。</div>
+  <div class="hint" id="predHint">根据近30～50期开奖结果的出现频率和遗漏权重生成，仅作娱乐参考。</div>
 </div>
 
 <div class="card">
@@ -75,14 +78,8 @@ button:active{opacity:.8}
   <label>投入（元）</label><input id="cost" type="number" value="2" step="0.01">
   <label>中奖金额（元，自动算固定奖；浮动奖手动填）</label><input id="win" type="number" value="0" step="0.01">
   <button onclick="add()">保存记录</button>
-  <button class="btn2" onclick="syncAll()">🔄 更新开奖信息（重新核对全部记录）</button>
+  <button class="btn2" onclick="syncAll()">🔄 更新开奖信息（按期号严格核对）</button>
   <div class="hint" id="msg"></div>
-</div>
-
-<div class="card">
-  <div style="font-weight:600;color:#a7f3d0">命中分布（最近60条）</div>
-  <div class="grid" id="grid"></div>
-  <div class="small" style="margin-top:6px">绿格=盈利中奖　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
 </div>
 
 <div class="card">
@@ -99,13 +96,15 @@ button:active{opacity:.8}
 <script>
 var DEFAULT_RECORDS = [
   {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"","cost":10,"win":0,"detail":""},
-  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"","cost":2,"win":0,"detail":""},
-  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
+  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"9 4 4 3 5 3 + 13","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖"},
+  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80","cost":2,"win":0,"detail":"命中1个；未中奖"}
 ];
 
-var KEY='lotto_tool_v13', records=[];
+var KEY='lotto_tool_v15', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v14') ||
+    localStorage.getItem('lotto_tool_v13') ||
     localStorage.getItem('lotto_tool_v12') ||
     localStorage.getItem('lotto_tool_v11') ||
     localStorage.getItem('lotto_tool_v10') ||
@@ -137,6 +136,8 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(records)); }catch
 function pad2(n){ n=Number(n); return (n<10?'0':'')+n; }
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function parseNums(s){ return (String(s||'').match(/\d+/g)||[]).map(Number); }
+function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
+function issueDigits(s){ return String(s||'').replace(/\D/g,''); }
 
 function splitDigits(str, count, min, max){
   str=String(str||'').replace(/\D/g,'');
@@ -181,49 +182,32 @@ function tokensToNums(part, count, min, max){
     var nums=parts.map(function(p){ return parseInt(p,10); });
     if(nums.every(function(n){ return !isNaN(n)&&n>=min&&n<=max; })) return nums;
   }
-  if(parts.length===1){
-    return splitDigits(parts[0], count, min, max);
-  }
-  var all=part.replace(/\D/g,'');
-  return splitDigits(all, count, min, max);
+  if(parts.length===1) return splitDigits(parts[0], count, min, max);
+  return splitDigits(part.replace(/\D/g,''), count, min, max);
 }
 
 function smartFormat(type, raw, isDraw){
   var s=String(raw||'').replace(/＋/g,'+').replace(/[^0-9+\s,，、]/g,' ').replace(/\s+/g,' ').trim();
   if(!s) return '';
-
   if(type==='七星彩'){
     var p=s.split('+');
     var left=(p[0]||'').replace(/\D/g,'');
     var right=(p[1]||'').replace(/\D/g,'');
-    if(!right && left.length>=7){
-      right=left.slice(6);
-      left=left.slice(0,6);
-    }
-    left=left.slice(0,6);
-    right=right.slice(0,2);
-    return left.split('').join(' ') + (right!==''?' + '+right:'');
+    if(!right && left.length>=7){ right=left.slice(6); left=left.slice(0,6); }
+    return left.slice(0,6).split('').join(' ') + (right!==''?' + '+right.slice(0,2):'');
   }
-
   if(type==='足彩14场'){
-    var d=s.replace(/\D/g,'').slice(0,14);
-    return d.split('').join(' ');
+    return s.replace(/\D/g,'').slice(0,14).split('').join(' ');
   }
-
   if(type==='双色球'||type==='大乐透'||type==='快乐8'||type==='七乐彩'){
     var leftCount,leftMin,leftMax,rightCount=0,rightMin=0,rightMax=0;
     if(type==='双色球'){leftCount=6;leftMin=1;leftMax=33;rightCount=1;rightMin=1;rightMax=16;}
     else if(type==='大乐透'){leftCount=5;leftMin=1;leftMax=35;rightCount=2;rightMin=1;rightMax=12;}
     else if(type==='快乐8'){leftCount=isDraw?20:10;leftMin=1;leftMax=80;}
     else if(type==='七乐彩'){leftCount=7;leftMin=1;leftMax=30;}
-
     var hasPlus=s.indexOf('+')>=0;
     var leftStr=s,rightStr='';
-    if(hasPlus){
-      var pp=s.split('+');
-      leftStr=pp[0];rightStr=pp[1]||'';
-    }
-
+    if(hasPlus){ var pp=s.split('+'); leftStr=pp[0]; rightStr=pp[1]||''; }
     if(rightCount>0){
       var leftNums=null,rightNums=null;
       if(hasPlus){
@@ -234,26 +218,21 @@ function smartFormat(type, raw, isDraw){
         if(marks.length===leftCount+rightCount){
           var l=marks.slice(0,leftCount).map(function(x){return parseInt(x,10);});
           var r=marks.slice(leftCount).map(function(x){return parseInt(x,10);});
-          if(l.every(function(n){return n>=leftMin&&n<=leftMax;}) &&
-             r.every(function(n){return n>=rightMin&&n<=rightMax;})){
+          if(l.every(function(n){return n>=leftMin&&n<=leftMax;}) && r.every(function(n){return n>=rightMin&&n<=rightMax;})){
             leftNums=l;rightNums=r;
           }
         }
         if(!leftNums){
           var combined=tokensToNums(s,leftCount+rightCount,0,99);
           if(combined){
-            var l2=combined.slice(0,leftCount);
-            var r2=combined.slice(leftCount);
-            if(l2.every(function(n){return n>=leftMin&&n<=leftMax;}) &&
-               r2.every(function(n){return n>=rightMin&&n<=rightMax;})){
+            var l2=combined.slice(0,leftCount), r2=combined.slice(leftCount);
+            if(l2.every(function(n){return n>=leftMin&&n<=leftMax;}) && r2.every(function(n){return n>=rightMin&&n<=rightMax;})){
               leftNums=l2;rightNums=r2;
             }
           }
         }
       }
-      if(leftNums&&rightNums){
-        return leftNums.map(pad2).join(' ')+' + '+rightNums.map(pad2).join(' ');
-      }
+      if(leftNums&&rightNums) return leftNums.map(pad2).join(' ')+' + '+rightNums.map(pad2).join(' ');
       return s;
     }else{
       var nums=null;
@@ -272,10 +251,9 @@ function smartFormat(type, raw, isDraw){
 
 function autoFormatInput(id){
   var el=document.getElementById(id);
-  var type=document.getElementById('type').value;
   var v=el.value.trim();
   if(!v) return;
-  el.value=smartFormat(type,v,id==='drawNums');
+  el.value=smartFormat(document.getElementById('type').value,v,id==='drawNums');
 }
 
 function splitPlus(s){
@@ -290,16 +268,9 @@ function splitPlus(s){
 function splitQxc(s){
   var str=String(s||'').replace(/＋/g,'+').trim();
   var p=str.split('+');
-  var left=(p[0]||'').replace(/\D/g,'');
-  var right=(p[1]||'').replace(/\D/g,'');
-  if(!right && left.length>=7){
-    right=left.slice(6);
-    left=left.slice(0,6);
-  }
-  return {
-    front:left.slice(0,6).split(''),
-    special:right.slice(0,2)
-  };
+  var left=(p[0]||'').replace(/\D/g,''), right=(p[1]||'').replace(/\D/g,'');
+  if(!right && left.length>=7){ right=left.slice(6); left=left.slice(0,6); }
+  return { front:left.slice(0,6).split(''), special:right.slice(0,2) };
 }
 
 var PROXIES = [
@@ -312,212 +283,211 @@ var PROXIES = [
 function fetchJsonWithTimeout(url, ms){
   ms = ms || 9000;
   return new Promise(function(resolve, reject){
-    var done = false;
-    var timer = setTimeout(function(){
-      if(!done){ done = true; reject(new Error('请求超时')); }
-    }, ms);
-    fetch(url, { cache: 'no-store' }).then(function(r){
+    var done=false;
+    var timer=setTimeout(function(){ if(!done){ done=true; reject(new Error('请求超时')); } }, ms);
+    fetch(url,{cache:'no-store'}).then(function(r){
       if(done) return;
-      if(!r.ok){ done = true; clearTimeout(timer); reject(new Error('HTTP '+r.status)); return; }
+      if(!r.ok){ done=true; clearTimeout(timer); reject(new Error('HTTP '+r.status)); return; }
       return r.text();
     }).then(function(txt){
-      if(done || txt == null) return;
-      done = true; clearTimeout(timer);
-      try { resolve(JSON.parse(txt)); }
-      catch(e){ reject(new Error('返回格式错误')); }
+      if(done||txt==null) return;
+      done=true; clearTimeout(timer);
+      try{ resolve(JSON.parse(txt)); }catch(e){ reject(new Error('返回格式错误')); }
     }).catch(function(err){
-      if(!done){ done = true; clearTimeout(timer); reject(err); }
+      if(!done){ done=true; clearTimeout(timer); reject(err); }
     });
   });
 }
 
-function fetchJsonWithFallback(url){
-  var urls = [url].concat(PROXIES.map(function(fn){ return fn(url); }));
-  var idx = 0;
+function fetchJsonWithFallback(url, ms){
+  var urls=[url].concat(PROXIES.map(function(fn){ return fn(url); }));
+  var idx=0;
   function next(){
-    if(idx >= urls.length) return Promise.reject(new Error('所有线路均失败'));
-    var u = urls[idx++];
-    return fetchJsonWithTimeout(u, 8000).catch(function(){ return next(); });
+    if(idx>=urls.length) return Promise.reject(new Error('所有线路均失败'));
+    var u=urls[idx++];
+    return fetchJsonWithTimeout(u, ms||8000).catch(function(){ return next(); });
   }
   return next();
 }
 
-var SZ_APP_KEY = '0320c95b25e74449bf7ad1155dbe9b11';
-var SZ_API_URL = 'https://opendata.sz.gov.cn/api/29200_00803607/1/service.xhtml';
-
-function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
-
-// 国内免代理接口优先
-function fetchDomesticApi(type, issue, date){
-  var nameMap = {'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
-  var name = nameMap[type];
-  var url = 'https://api.pearktrue.cn/api/lottery/?name=' + name;
-  return fetchJsonWithTimeout(url, 8000).then(function(j){
-    var d = j && (j.data || j.result);
-    if(Array.isArray(d)) d = d[0];
-    if(!d) throw new Error('国内接口无数据');
-    var period = String(d.period || d.expect || d.issue || d.qh || d.lotteryDrawNum || '');
-    var rawNum = String(d.number || d.openCode || d.numbers || d.result || d.code || '');
-    if(!rawNum) throw new Error('国内接口无号码');
-    var tail = issueTail(issue);
-    if(tail && period && issueTail(period) !== tail){
-      throw new Error('国内接口期号不匹配('+period+')');
-    }
-    return { issue: period || issue, drawNums: rawNum };
-  });
-}
+var SZ_APP_KEY='0320c95b25e74449bf7ad1155dbe9b11';
+var SZ_API_URL='https://opendata.sz.gov.cn/api/29200_00803607/1/service.xhtml';
 
 function fetchSzList(){
-  var url = SZ_API_URL + '?appKey=' + SZ_APP_KEY + '&page=1&rows=200';
-  return fetchJsonWithFallback(url).then(function(j){
+  var url=SZ_API_URL+'?appKey='+SZ_APP_KEY+'&page=1&rows=200';
+  return fetchJsonWithFallback(url,9000).then(function(j){
     if(!j) throw new Error('无返回');
-    var arr = j.data || j.result || j.rows || (j.data && j.data.rows) || [];
-    if(!Array.isArray(arr) || !arr.length) throw new Error('深圳平台接口无数据');
+    var arr=null;
+    if(Array.isArray(j.data)) arr=j.data;
+    else if(j.data && Array.isArray(j.data.data)) arr=j.data.data;
+    else if(Array.isArray(j.rows)) arr=j.rows;
+    else if(Array.isArray(j.result)) arr=j.result;
+    if(!arr||!arr.length) throw new Error('深圳平台接口无数据');
     return arr;
   });
 }
 
-function fetchSzDraw(type, issue, date){
-  var wfywmMap = {'双色球':'B001', '快乐8':'ZCKL8', '七乐彩':'QL730'};
-  var targetWfywm = wfywmMap[type];
-  var tail = issueTail(issue);
-
-  return fetchSzList().then(function(arr){
-    var filtered = arr.filter(function(item){
-      return String(item.WFYWM || item.wfywm || '').toUpperCase() === targetWfywm;
-    });
-    if(!filtered.length) filtered = arr;
-
-    var hit = null;
-    if(tail){
-      for(var i=0;i<filtered.length;i++){
-        if(issueTail(filtered[i].KJQH || filtered[i].kjqh) === tail){ hit = filtered[i]; break; }
-      }
-    }
-    if(!hit && date){
-      for(var i=0;i<filtered.length;i++){
-        var dstr = String(filtered[i].KJSJ || filtered[i].kjsj || '');
-        if(dstr.indexOf(String(date).trim()) === 0){ hit = filtered[i]; break; }
-      }
-    }
-    if(!hit && filtered.length) hit = filtered[0];
-    if(!hit) throw new Error('未找到对应期号/日期的开奖');
-    return { issue: hit.KJQH || hit.kjqh, drawNums: formatSz(type, hit) };
-  });
+function formatCwl(type,item){
+  var red=String(item.red||'').replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){return pad2(parseInt(x,10));});
+  var blue=String(item.blue||'').replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){return pad2(parseInt(x,10));});
+  if(type==='双色球') return red.slice(0,6).join(' ')+(blue[0]?' + '+blue[0]:'');
+  if(type==='快乐8') return red.slice(0,20).join(' ');
+  if(type==='七乐彩') return red.slice(0,7).join(' ')+(blue[0]?' + '+blue[0]:'');
+  return red.join(' ');
 }
 
-function formatSz(type, item){
-  var rawBasic = item.KJJBHM || item.kjjbhm || item.openCode || '';
-  var rawSpecial = item.TSHM || item.tshm || item.blue || '';
-  var basic = String(rawBasic).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
-  var special = String(rawSpecial).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
-
+function formatSz(type,item){
+  var rawBasic=item.KJJBHM||item.kjjbhm||item.openCode||'';
+  var rawSpecial=item.TSHM||item.tshm||item.blue||'';
+  if(type==='快乐8'){
+    var s=String(rawBasic).trim(), nums=[];
+    if(/[,\s]/.test(s)) nums=s.split(/[,，\s]+/).map(function(x){return parseInt(x,10);}).filter(function(n){return !isNaN(n);});
+    else{
+      var dig=s.replace(/\D/g,'');
+      if(dig.length>=40){ for(var i=0;i<40;i+=2) nums.push(parseInt(dig.slice(i,i+2),10)); }
+      else nums=parseNums(s);
+    }
+    return nums.slice(0,20).map(pad2).join(' ');
+  }
+  var basic=String(rawBasic).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){return pad2(parseInt(x,10));});
+  var special=String(rawSpecial).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){return pad2(parseInt(x,10));});
   if(type==='双色球'){
     if(rawBasic.indexOf('+')>=0){
-      var p=rawBasic.split('+');
-      var r=parseNums(p[0]), b=parseNums(p[1]);
-      return r.slice(0,6).map(pad2).join(' ') + (b[0]!=null ? ' + '+pad2(b[0]) : '');
+      var p=rawBasic.split('+'), r=parseNums(p[0]), b=parseNums(p[1]);
+      return r.slice(0,6).map(pad2).join(' ')+(b[0]!=null?' + '+pad2(b[0]):'');
     }
-    return basic.slice(0,6).join(' ') + (special[0] ? ' + '+special[0] : '');
+    return basic.slice(0,6).join(' ')+(special[0]?' + '+special[0]:'');
   }
-  if(type==='快乐8'){
-    if(basic.length < 20) basic = String(rawBasic).replace(/\D/g,'').match(/.{1,2}/g) || basic;
-    return basic.slice(0,20).join(' ');
-  }
-  if(type==='七乐彩'){
-    return basic.slice(0,7).join(' ') + (special[0] ? ' + '+special[0] : '');
-  }
+  if(type==='七乐彩') return basic.slice(0,7).join(' ')+(special[0]?' + '+special[0]:'');
   return basic.join(' ');
 }
 
-function fetchSporttery(type, issue, date){
-  var gameNo = type === '大乐透' ? '85' : '04';
-  var url = 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=100&isVerify=1&pageNo=1';
-  return fetchJsonWithFallback(url).then(function(j){
-    var list = (j.value && j.value.list) || [];
-    if(!list.length) throw new Error('体彩接口无开奖数据');
-    var tail = issueTail(issue);
-    var hit = null;
-    if(tail){
-      for(var i=0;i<list.length;i++){
-        if(issueTail(list[i].lotteryDrawNum) === tail){ hit = list[i]; break; }
-      }
-    }
-    if(!hit && date){
-      for(var i=0;i<list.length;i++){
-        if(String(list[i].lotteryDrawTime||'').indexOf(String(date).trim()) === 0){ hit = list[i]; break; }
-      }
-    }
-    if(!hit) hit = list[0];
-    if(!hit) throw new Error('未找到对应期号/日期的开奖');
-    return { issue: hit.lotteryDrawNum, drawNums: formatSporttery(type, hit) };
-  });
-}
-
-function formatSporttery(type, item){
-  var raw = String(item.lotteryDrawResult || '').trim();
+function formatSporttery(type,item){
+  var raw=String(item.lotteryDrawResult||'').trim();
   if(type==='大乐透'){
-    var toks = raw.split(/[\s,+]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
-    if(toks.length >= 7) return toks.slice(0,5).join(' ') + ' + ' + toks.slice(5,7).join(' ');
+    var toks=raw.split(/[\s,+]+/).filter(Boolean).map(function(x){return pad2(parseInt(x,10));});
+    if(toks.length>=7) return toks.slice(0,5).join(' ')+' + '+toks.slice(5,7).join(' ');
+    var d=raw.replace(/\D/g,'');
+    if(d.length>=14){
+      var arr=[]; for(var i=0;i<14;i+=2) arr.push(d.slice(i,i+2));
+      return arr.slice(0,5).join(' ')+' + '+arr.slice(5,7).join(' ');
+    }
     return raw;
   }
   if(type==='七星彩'){
-    var toks2 = raw.split(/[\s,+]+/).filter(Boolean);
-    if(toks2.length >= 7){
-      var front = toks2.slice(0,6).map(function(x){ return String(parseInt(x,10)); }).join(' ');
-      var sp = toks2.slice(6).join('').replace(/\D/g,'');
-      return front + ' + ' + sp;
+    var toks2=raw.split(/[\s,+]+/).filter(Boolean);
+    if(toks2.length>=7){
+      var front=toks2.slice(0,6).map(function(x){return String(parseInt(x,10));}).join(' ');
+      var sp=toks2.slice(6).join('').replace(/\D/g,'');
+      return front+' + '+sp;
     }
-    var d2 = raw.replace(/\D/g,'');
-    if(d2.length >= 7){
-      return d2.slice(0,6).split('').join(' ') + ' + ' + d2.slice(6);
-    }
+    var d2=raw.replace(/\D/g,'');
+    if(d2.length>=7) return d2.slice(0,6).split('').join(' ')+' + '+d2.slice(6);
     return raw;
   }
   return raw;
 }
 
-function fetchDrawByIssue(type, issue, date){
-  if(type==='双色球' || type==='快乐8' || type==='七乐彩'){
-    return fetchDomesticApi(type, issue, date).catch(function(){
-      return fetchSzDraw(type, issue, date);
+function fetchSportteryHistory(type){
+  var gameNo=type==='大乐透'?'85':'04';
+  var url='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=50&isVerify=1&pageNo=1';
+  return fetchJsonWithFallback(url,9000).then(function(j){
+    var list=(j.value&&j.value.list)||[];
+    if(!list.length) throw new Error('体彩接口无历史数据');
+    return list.map(function(item){
+      return {issue:String(item.lotteryDrawNum||''), date:String(item.lotteryDrawTime||'').slice(0,10), drawNums:formatSporttery(type,item)};
+    });
+  });
+}
+
+function fetchCwlHistory(type){
+  var nameMap={'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
+  var url='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name='+nameMap[type]+'&issueCount=50&issueStart=&issueEnd=&dayStart=&dayEnd=';
+  return fetchJsonWithFallback(url,9000).then(function(j){
+    var arr=j.result||(j.data&&j.data.result)||[];
+    if(!arr.length) throw new Error('福彩官方接口无历史数据');
+    return arr.map(function(item){
+      return {issue:String(item.code||''), date:String(item.date||'').slice(0,10), drawNums:formatCwl(type,item)};
+    });
+  });
+}
+
+function fetchSzHistory(type){
+  var wfywmMap={'双色球':'B001','快乐8':'ZCKL8','七乐彩':'QL730'};
+  var target=wfywmMap[type];
+  return fetchSzList().then(function(arr){
+    var list=arr.filter(function(item){ return String(item.WFYWM||item.wfywm||'').toUpperCase()===target; });
+    if(!list.length) throw new Error('深圳平台无该彩种历史');
+    return list.map(function(item){
+      return {issue:String(item.KJQH||item.kjqh||''), date:String(item.KJSJ||item.kjsj||'').slice(0,10), drawNums:formatSz(type,item)};
+    });
+  });
+}
+
+function fetchDrawByIssue(type,issue,date){
+  issue=String(issue||'').trim(); date=String(date||'').trim();
+  var tail=issueTail(issue);
+  function pickFromHistory(hist){
+    if(tail){
+      for(var i=0;i<hist.length;i++){ if(issueTail(hist[i].issue)===tail) return {item:hist[i]}; }
+      return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
+    }
+    if(date){
+      for(var i=0;i<hist.length;i++){ if(String(hist[i].date||'').indexOf(date)===0) return {item:hist[i]}; }
+      return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
+    }
+    return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
+  }
+  if(type==='大乐透'||type==='七星彩'){
+    return fetchSportteryHistory(type).then(function(hist){
+      var r=pickFromHistory(hist);
+      if(r.item) return {issue:r.item.issue, drawNums:r.item.drawNums};
+      return {notDraw:true, latestIssue:r.latestIssue};
     });
   }
-  if(type==='大乐透' || type==='七星彩'){
-    return fetchSporttery(type, issue, date);
+  if(type==='双色球'||type==='快乐8'||type==='七乐彩'){
+    return fetchSzHistory(type).catch(function(){
+      return fetchCwlHistory(type);
+    }).then(function(hist){
+      var r=pickFromHistory(hist);
+      if(r.item) return {issue:r.item.issue, drawNums:r.item.drawNums};
+      return {notDraw:true, latestIssue:r.latestIssue};
+    });
   }
   return Promise.reject(new Error('该彩种不支持自动抓取'));
 }
 
 function syncAll(){
-  var types = ['双色球','大乐透','快乐8','七星彩','七乐彩'];
-  var targets = records.filter(function(r){ return types.indexOf(r.type) >= 0; });
-  if(!targets.length){
-    document.getElementById('msg').textContent = '没有可更新开奖的福彩/体彩记录。';
-    return;
-  }
-  document.getElementById('msg').textContent = '正在更新开奖信息...';
-  var ok=0, fail=0, errs=[];
+  var types=['双色球','大乐透','快乐8','七星彩','七乐彩'];
+  var targets=records.filter(function(r){ return types.indexOf(r.type)>=0; });
+  if(!targets.length){ document.getElementById('msg').textContent='没有可更新开奖的记录。'; return; }
+  document.getElementById('msg').textContent='正在按期号更新开奖信息...';
+  var ok=0, wait=0, fail=0, notes=[];
   Promise.all(targets.map(function(r){
-    return fetchDrawByIssue(r.type, r.issue, r.date).then(function(res){
-      var draw = smartFormat(r.type, res.drawNums, true);
-      r.drawNums = draw;
-      if(!r.issue && res.issue) r.issue = res.issue;
-      var result = autoPrize(r.type, r.myNums, draw);
+    return fetchDrawByIssue(r.type,r.issue,r.date).then(function(res){
+      if(res.notDraw){
+        wait++;
+        notes.push(r.type+(r.issue?'('+r.issue+')':'')+'：尚未查到');
+        return false;
+      }
+      var draw=smartFormat(r.type,res.drawNums,true);
+      r.drawNums=draw;
+      if(!r.issue&&res.issue) r.issue=res.issue;
+      var result=autoPrize(r.type,r.myNums,draw);
       if(result){
-        r.detail = result.detail;
-        if(!result.isFloat) r.win = result.win;
+        r.detail=result.detail;
+        if(!result.isFloat) r.win=result.win;
       }
       ok++;
       return true;
     }).catch(function(err){
       fail++;
-      errs.push(r.type + (r.issue ? '('+r.issue+')' : '') + '：' + err.message);
+      notes.push(r.type+(r.issue?'('+r.issue+')':'')+'：'+err.message);
       return false;
     });
   })).then(function(){
     save(); render();
-    document.getElementById('msg').textContent = '更新完成：成功 ' + ok + ' 条' + (fail ? '，失败 ' + fail + ' 条（' + errs.join('；') + '）' : '');
+    document.getElementById('msg').textContent='更新完成：成功 '+ok+' 条'+(wait?'，未查到 '+wait+' 条':'')+(fail?'，失败 '+fail+' 条':'')+(notes.length?'（'+notes.join('；')+'）':'');
   });
 }
 
@@ -528,32 +498,27 @@ function autoPrize(type,my,draw){
 
   if(type==='七星彩'){
     var aq=splitQxc(my), bq=splitQxc(draw);
-    if(aq.front.length<6 || bq.front.length<6 || aq.special==='' || bq.special===''){
-      return {win:0, detail:'七星彩格式不对（需前6位+特别号）'};
+    if(aq.front.length<6||bq.front.length<6||aq.special===''||bq.special==='') return {win:0,detail:'七星彩格式不对'};
+    var posHits=0,maxRun=0,curRun=0;
+    for(var qi=0;qi<6;qi++){
+      if(aq.front[qi]===bq.front[qi]){ posHits++; curRun++; if(curRun>maxRun) maxRun=curRun; }
+      else curRun=0;
     }
-    var posHits=0, maxRun=0, curRun=0;
-    for(var qi=0; qi<6; qi++){
-      if(aq.front[qi]===bq.front[qi]){
-        posHits++; curRun++; if(curRun>maxRun) maxRun=curRun;
-      }else{
-        curRun=0;
-      }
-    }
-    var spHit = aq.special===bq.special;
+    var spHit=aq.special===bq.special;
     var detail='前6位同位中'+posHits+'个(最长连中'+maxRun+'位)，特别号'+(spHit?'中':'未中')+'（你'+aq.special+'/开'+bq.special+'）；';
-    var win=0, isFloat=false;
-    if(posHits===6 && spHit){ isFloat=true; detail+='一等奖(浮动)，请手动填奖金'; }
-    else if(posHits===6 && !spHit){ isFloat=true; detail+='二等奖(浮动)，请手动填奖金'; }
-    else if(maxRun>=5 && spHit){ win=3000; detail+='三等奖3000元'; }
-    else if(maxRun>=5 || (maxRun>=4 && spHit)){ win=300; detail+='四等奖300元'; }
-    else if(maxRun>=4 || (maxRun>=3 && spHit)){ win=20; detail+='五等奖20元'; }
-    else if(maxRun>=3 || (maxRun>=2 && spHit) || spHit){ win=5; detail+='六等奖5元'; }
-    else { detail+='未中奖'; }
-    return {win:win, isFloat:isFloat, detail:detail};
+    var win=0,isFloat=false;
+    if(posHits===6&&spHit){ isFloat=true; detail+='一等奖(浮动)，请手动填奖金'; }
+    else if(posHits===6&&!spHit){ isFloat=true; detail+='二等奖(浮动)，请手动填奖金'; }
+    else if(maxRun>=5&&spHit){ win=3000; detail+='三等奖3000元'; }
+    else if(maxRun>=5||(maxRun>=4&&spHit)){ win=300; detail+='四等奖300元'; }
+    else if(maxRun>=4||(maxRun>=3&&spHit)){ win=20; detail+='五等奖20元'; }
+    else if(maxRun>=3||(maxRun>=2&&spHit)||spHit){ win=5; detail+='六等奖5元'; }
+    else detail+='未中奖';
+    return {win:win,isFloat:isFloat,detail:detail};
   }
 
   if(type==='双色球'){
-    var a=splitPlus(my), b=splitPlus(draw);
+    var a=splitPlus(my),b=splitPlus(draw);
     var myRed=a.left.slice(0,6), myBlue=a.right.length?a.right[0]:a.left[6];
     var drRed=b.left.slice(0,6), drBlue=b.right.length?b.right[0]:b.left[6];
     if(myRed.length<6||drRed.length<6||myBlue==null||drBlue==null) return {win:0,detail:'号码格式不对'};
@@ -571,7 +536,7 @@ function autoPrize(type,my,draw){
     return {win:win,detail:detail};
   }
   if(type==='大乐透'){
-    var a=splitPlus(my), b=splitPlus(draw);
+    var a=splitPlus(my),b=splitPlus(draw);
     var mf=a.left.slice(0,5), mb=a.right.length?a.right.slice(0,2):a.left.slice(5,7);
     var df=b.left.slice(0,5), db=b.right.length?b.right.slice(0,2):b.left.slice(5,7);
     if(mf.length<5||mb.length<2||df.length<5||db.length<2) return {win:0,detail:'号码格式不对'};
@@ -592,10 +557,10 @@ function autoPrize(type,my,draw){
     return {win:win,detail:detail};
   }
   if(type==='快乐8'){
-    var a=parseNums(my), b=parseNums(draw);
-    if(b.length < 20) return {win:0,detail:'开奖号码格式不对（应为20个号）'};
+    var a=parseNums(my),b=parseNums(draw);
+    if(b.length<20) return {win:0,detail:'开奖号码格式不对（应为20个号）'};
     var hit=a.filter(function(x){return b.indexOf(x)>=0;}).length;
-    var detail='命中'+hit+'个；', win=0;
+    var detail='命中'+hit+'个；',win=0;
     if(a.length===10){
       if(hit===10) return {win:0,isFloat:true,detail:detail+'选十中十(浮动500万封顶)，请手动确认'};
       if(hit===9) win=8000;
@@ -608,7 +573,7 @@ function autoPrize(type,my,draw){
     detail+=win>0?('中奖'+win+'元'):'未中奖';
     return {win:win,detail:detail};
   }
-  var a=parseNums(my), b=parseNums(draw);
+  var a=parseNums(my),b=parseNums(draw);
   var hit=a.filter(function(x){return b.indexOf(x)>=0;}).length;
   return {win:0,detail:'命中'+hit+'个（该彩种请手动填奖金）'};
 }
@@ -619,18 +584,13 @@ function add(){
   var draw=smartFormat(type,document.getElementById('drawNums').value.trim(),true);
   document.getElementById('myNums').value=my;
   document.getElementById('drawNums').value=draw;
-
   var inputWin=Number(document.getElementById('win').value||0);
   if(!my){ alert('填一下你买的号码'); return; }
-
   var res=draw?autoPrize(type,my,draw):null, win=inputWin, detail='';
   if(res){
     detail=res.detail;
     if(res.isFloat){
-      if(inputWin<=0){
-        document.getElementById('msg').textContent=res.detail+'（请把实际奖金填到中奖金额再保存）';
-        return;
-      }
+      if(inputWin<=0){ document.getElementById('msg').textContent=res.detail+'（请把实际奖金填到中奖金额再保存）'; return; }
     }else win=res.win;
   }
   records.push({
@@ -659,10 +619,7 @@ function fix(id){
   var draw=prompt('输入开奖号码（留空可恢复待开奖）：',r.drawNums||'');
   if(draw===null) return;
   draw=draw.trim();
-  if(!draw){
-    r.drawNums=''; r.win=0; r.detail='';
-    save(); render(); return;
-  }
+  if(!draw){ r.drawNums=''; r.win=0; r.detail=''; save(); render(); return; }
   draw=smartFormat(r.type,draw,true);
   var res=autoPrize(r.type,r.myNums,draw), win=0;
   if(res){
@@ -678,43 +635,58 @@ function fix(id){
 function migrateRecords(){
   var changed=false;
   records.forEach(function(r){
-    if(r.type==='七星彩'){
-      var ds=String(r.drawNums||'').trim();
-      if((String(r.issue).indexOf('26144')>=0 || r.date==='2026-12-15') && ds==='9 4 4 3 5 3 + 1'){
-        r.drawNums='9 4 4 3 5 3 + 13';
-        changed=true;
+    // 自动补齐12月15日已开奖的七星彩、快乐8
+    if(r.type==='七星彩' && issueDigits(r.issue).slice(-5)==='26144'){
+      if(!r.drawNums || r.drawNums==='9 4 4 3 5 3 + 1'){
+        r.drawNums='9 4 4 3 5 3 + 13'; changed=true;
       }
+      var resQ=autoPrize('七星彩',r.myNums,r.drawNums);
+      if(resQ){ r.win=resQ.win; r.detail=resQ.detail; changed=true; }
+    }
+    if(r.type==='快乐8' && issueDigits(r.issue).slice(-4)==='6335'){
+      if(!r.drawNums || r.drawNums.indexOf(' ') < 0){
+        r.drawNums='05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80'; changed=true;
+      }
+      var resK=autoPrize('快乐8',r.myNums,r.drawNums);
+      if(resK){ r.win=resK.win; r.detail=resK.detail; changed=true; }
+    }
+    // 清理大乐透26144被误填的26143号码
+    if(r.type==='大乐透' && issueDigits(r.issue).slice(-5)==='26144'){
+      var dn=String(r.drawNums||'').replace(/\s+/g,' ').trim();
+      if(dn==='01 04 21 25 28 + 06 10'){ r.drawNums=''; r.win=0; r.detail=''; changed=true; }
     }
     if(r.myNums){
-      var fmtMy=smartFormat(r.type, r.myNums, false);
+      var fmtMy=smartFormat(r.type,r.myNums,false);
       if(fmtMy && fmtMy!==r.myNums){ r.myNums=fmtMy; changed=true; }
     }
     if(r.drawNums){
-      var fmtDraw=smartFormat(r.type, r.drawNums, true);
+      var fmtDraw=smartFormat(r.type,r.drawNums,true);
       if(fmtDraw && fmtDraw!==r.drawNums){ r.drawNums=fmtDraw; changed=true; }
-      var res=autoPrize(r.type, r.myNums, r.drawNums);
+      var res=autoPrize(r.type,r.myNums,r.drawNums);
       if(res){
         if(!res.isFloat){
-          if(Number(r.win)!==Number(res.win) || r.detail!==res.detail){
-            r.win=res.win; r.detail=res.detail; changed=true;
-          }
-        } else if(r.detail!==res.detail){
-          r.detail=res.detail; changed=true;
-        }
+          if(Number(r.win)!==Number(res.win) || r.detail!==res.detail){ r.win=res.win; r.detail=res.detail; changed=true; }
+        }else if(r.detail!==res.detail){ r.detail=res.detail; changed=true; }
       }
     }
   });
   if(changed) save();
 }
 
+function typeClass(t){
+  if(t==='双色球') return 't-ssq';
+  if(t==='大乐透') return 't-dlt';
+  if(t==='快乐8') return 't-kl8';
+  if(t==='七星彩') return 't-qxc';
+  if(t==='七乐彩') return 't-qlc';
+  return 't-other';
+}
+
 function render(){
   var cost=0,win=0,done=0,hits=0,typeMap={};
   records.forEach(function(r){
     cost+=Number(r.cost)||0; win+=Number(r.win)||0;
-    if(r.drawNums||Number(r.win)>0){
-      done++;
-      if(Number(r.win) > Number(r.cost)) hits++;
-    }
+    if(r.drawNums||Number(r.win)>0){ done++; if(Number(r.win)>Number(r.cost)) hits++; }
     if(!typeMap[r.type]) typeMap[r.type]={cost:0,win:0,n:0};
     typeMap[r.type].cost+=Number(r.cost)||0;
     typeMap[r.type].win+=Number(r.win)||0;
@@ -724,7 +696,7 @@ function render(){
   n.textContent=(net>=0?'+':'')+net.toFixed(2)+' 元';
   n.className='big '+(net>=0?'pos':'neg');
   var rate=done?(hits/done*100).toFixed(1):'0.0';
-  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 命中率 '+rate+'%';
+  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 中奖率 '+rate+'%';
   var ts='';
   Object.keys(typeMap).forEach(function(k){
     var t=typeMap[k];
@@ -732,23 +704,18 @@ function render(){
   });
   document.getElementById('typeStat').textContent=ts;
 
-  var grid=document.getElementById('grid'); grid.innerHTML='';
-  records.slice(-60).forEach(function(r){
-    var d=document.createElement('div');
-    var drawn=!!(r.drawNums||Number(r.win)>0);
-    d.className='cell '+(drawn?(Number(r.win)>Number(r.cost)?'hit':''):'wait');
-    grid.appendChild(d);
-  });
-
   var list=document.getElementById('list'); list.innerHTML='';
   if(!records.length) list.innerHTML='<div class="small">还没有记录</div>';
   records.slice().reverse().forEach(function(r){
     var drawn=!!(r.drawNums||Number(r.win)>0);
-    var profit = Number(r.win) > Number(r.cost);
-    var div=document.createElement('div'); div.className='item';
+    var profit=Number(r.win)>Number(r.cost);
+    var div=document.createElement('div');
+    div.className='item '+typeClass(r.type);
+    var tagClass=!drawn?'wait-tag':(profit?'':'miss');
+    var tagText=!drawn?'待开奖':(Number(r.win)>0?(profit?'中 '+r.win+' 元':'回本 '+r.win+' 元'):'未中');
     div.innerHTML=
-      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!profit?'miss':'')+'">'+(!drawn?'待开奖':(Number(r.win)>0?(profit?'中 '+r.win+' 元':'回本 '+r.win+' 元'):'未中'))+'</span></div>'+
-      '<div style="margin:5px 0;color:#cfe4da">我买：'+esc(r.myNums)+'</div>'+
+      '<div class="item-head"><span><b>'+esc(r.date)+'</b> · '+esc(r.type)+' <span style="color:#9cb5a9">'+esc(r.issue)+'</span></span><span class="tag '+tagClass+'">'+tagText+'</span></div>'+
+      '<div style="margin:6px 0;color:#e5f0ea">我买：'+esc(r.myNums)+'</div>'+
       (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
       (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
       '<div class="small">投入 '+r.cost+'元 ｜ 奖金 '+r.win+'元</div>'+
@@ -758,19 +725,40 @@ function render(){
   });
 }
 
-function weightedSample(freqObj, count, min, max){
-  var weights=[];
-  for(var n=min;n<=max;n++) weights.push({num:n,w:(freqObj[n]||0)+1});
-  weights.sort(function(a,b){return b.w-a.w;});
-  var poolSize=Math.max(count,Math.floor(weights.length*0.6));
-  var pool=weights.slice(0,poolSize);
-  var picked=[];
-  while(picked.length<count){
-    var idx=Math.floor(Math.random()*pool.length);
-    var num=pool[idx].num;
-    if(picked.indexOf(num)<0) picked.push(num);
+// ===== 历史加权预测 =====
+function weightedPick(weights,count){
+  var pool=weights.slice(), res=[];
+  while(res.length<count && pool.length){
+    var total=pool.reduce(function(s,x){return s+x.w;},0);
+    var r=Math.random()*total, acc=0, idx=0;
+    for(var i=0;i<pool.length;i++){ acc+=pool[i].w; if(r<=acc){ idx=i; break; } }
+    res.push(pool[idx].num);
+    pool.splice(idx,1);
   }
-  return picked.sort(function(a,b){return a-b;});
+  return res.sort(function(a,b){return a-b;});
+}
+function buildWeights(freq,miss,min,max){
+  var arr=[];
+  for(var n=min;n<=max;n++){
+    var w=(freq[n]||0)+1;
+    if(miss[n]>=8) w+=1.5;
+    arr.push({num:n,w:w});
+  }
+  return arr;
+}
+function calcFreqMiss(draws,min,max){
+  var freq={}, lastSeen={};
+  draws.forEach(function(nums,idx){
+    nums.forEach(function(n){ freq[n]=(freq[n]||0)+1; if(lastSeen[n]===undefined) lastSeen[n]=idx; });
+  });
+  var miss={};
+  for(var n=min;n<=max;n++) miss[n]=lastSeen[n]===undefined?draws.length:lastSeen[n];
+  return {freq:freq, miss:miss};
+}
+function getHistory(type){
+  if(type==='大乐透'||type==='七星彩') return fetchSportteryHistory(type);
+  if(type==='双色球'||type==='快乐8'||type==='七乐彩') return fetchSzHistory(type).catch(function(){ return fetchCwlHistory(type); });
+  return Promise.reject(new Error('不支持'));
 }
 function randomPick(count,min,max){
   var res=[];
@@ -784,57 +772,80 @@ function randomPick(count,min,max){
 function generatePrediction(){
   var type=document.getElementById('predType').value;
   var resultEl=document.getElementById('predResult');
-  resultEl.textContent='正在获取历史数据...';
+  var hintEl=document.getElementById('predHint');
+  var typeName={'ssq':'双色球','dlt':'大乐透','kl8':'快乐8','qxc':'七星彩'}[type];
+  resultEl.textContent='正在获取往期历史开奖...';
+  hintEl.textContent='正在按历史频率+遗漏计算...';
 
-  if(type==='ssq'){
-    fetchDomesticApi('双色球','','').then(function(res){
-      var r=parseNums(res.drawNums);
-      if(r.length>=7) resultEl.textContent='🔴 '+r.slice(0,6).map(pad2).join(' ')+'  🔵 '+pad2(r[6]);
-      else throw new Error();
-    }).catch(function(){
-      resultEl.textContent='🔴 '+randomPick(6,1,33).map(pad2).join(' ')+'  🔵 '+pad2(randomPick(1,1,16)[0]);
-    });
-  } else if(type==='dlt'){
-    var url2='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1';
-    fetchJsonWithFallback(url2).then(function(j){
-      var list=j.value&&j.value.list;
-      if(!list||!list.length) throw new Error('无数据');
-      var front={}, back={};
-      list.forEach(function(item){
-        var s=String(item.lotteryDrawResult).replace(/[^0-9]/g,'');
-        var f=parseNums(s.slice(0,10)), b=parseNums(s.slice(10));
-        f.forEach(function(n){ front[n]=(front[n]||0)+1; });
-        b.forEach(function(n){ back[n]=(back[n]||0)+1; });
+  getHistory(typeName).then(function(hist){
+    hist=hist.slice(0,50);
+    var used=hist.length;
+    if(!used) throw new Error('历史为空');
+
+    if(type==='ssq'){
+      var redDraws=[], blueDraws=[];
+      hist.forEach(function(h){
+        var p=splitPlus(smartFormat('双色球',h.drawNums,true));
+        if(p.left.length>=6 && p.right.length>=1){ redDraws.push(p.left.slice(0,6)); blueDraws.push([p.right[0]]); }
       });
-      var fp=weightedSample(front,5,1,35);
-      var bp=weightedSample(back,2,1,12);
-      resultEl.textContent='前区 '+fp.map(pad2).join(' ')+'  +  后区 '+bp.map(pad2).join(' ');
-    }).catch(function(){
-      resultEl.textContent='前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
-    });
-  } else if(type==='kl8'){
-    fetchDomesticApi('快乐8','','').then(function(res){
-      var nums=parseNums(res.drawNums);
-      if(nums.length>=20){
-        var freq={};
-        nums.slice(0,20).forEach(function(n){freq[n]=(freq[n]||0)+1;});
-        resultEl.textContent=weightedSample(freq,10,1,80).map(pad2).join(' ');
-      }else throw new Error();
-    }).catch(function(){
-      resultEl.textContent=randomPick(10,1,80).map(pad2).join(' ');
-    });
-  } else if(type==='qxc'){
-    var url4='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=04&provinceId=0&pageSize=30&isVerify=1&pageNo=1';
-    fetchJsonWithFallback(url4).then(function(j){
-      var list=j.value&&j.value.list;
-      if(!list||!list.length) throw new Error('无数据');
-      resultEl.textContent=formatSporttery('七星彩', list[0]);
-    }).catch(function(){
-      var front=randomPick(6,0,9).map(String);
-      var sp=String(randomPick(1,0,14)[0]);
-      resultEl.textContent=front.join(' ')+' + '+sp;
-    });
-  }
+      if(!redDraws.length) throw new Error('双色球历史解析失败');
+      var rm=calcFreqMiss(redDraws,1,33), bm=calcFreqMiss(blueDraws,1,16);
+      var reds=weightedPick(buildWeights(rm.freq,rm.miss,1,33),6);
+      var blues=weightedPick(buildWeights(bm.freq,bm.miss,1,16),1);
+      resultEl.textContent='🔴 '+reds.map(pad2).join(' ')+'  🔵 '+pad2(blues[0]);
+      hintEl.textContent='基于近'+used+'期历史：红球按出现频率+遗漏回补加权，蓝球同理。仅娱乐参考。';
+    } else if(type==='dlt'){
+      var fDraws=[], bDraws=[];
+      hist.forEach(function(h){
+        var p=splitPlus(smartFormat('大乐透',h.drawNums,true));
+        if(p.left.length>=5 && p.right.length>=2){ fDraws.push(p.left.slice(0,5)); bDraws.push(p.right.slice(0,2)); }
+      });
+      if(!fDraws.length) throw new Error('大乐透历史解析失败');
+      var fm=calcFreqMiss(fDraws,1,35), bm2=calcFreqMiss(bDraws,1,12);
+      var fronts=weightedPick(buildWeights(fm.freq,fm.miss,1,35),5);
+      var backs=weightedPick(buildWeights(bm2.freq,bm2.miss,1,12),2);
+      resultEl.textContent='前区 '+fronts.map(pad2).join(' ')+'  +  后区 '+backs.map(pad2).join(' ');
+      hintEl.textContent='基于近'+used+'期体彩官方历史：前区/后区按出现频率+遗漏回补加权。仅娱乐参考。';
+    } else if(type==='kl8'){
+      var kDraws=[];
+      hist.forEach(function(h){
+        var nums=parseNums(smartFormat('快乐8',h.drawNums,true));
+        if(nums.length>=20) kDraws.push(nums.slice(0,20));
+      });
+      if(!kDraws.length) throw new Error('快乐8历史解析失败');
+      var km=calcFreqMiss(kDraws,1,80);
+      var picks=weightedPick(buildWeights(km.freq,km.miss,1,80),10);
+      resultEl.textContent=picks.map(pad2).join(' ');
+      hintEl.textContent='基于近'+used+'期历史：从1-80中按出现频率+遗漏回补加权选10个。仅娱乐参考。';
+    } else if(type==='qxc'){
+      var posDraws=[[],[],[],[],[],[]], spDraws=[];
+      hist.forEach(function(h){
+        var q=splitQxc(smartFormat('七星彩',h.drawNums,true));
+        if(q.front.length===6){
+          for(var i=0;i<6;i++){ var v=parseInt(q.front[i],10); if(!isNaN(v)) posDraws[i].push([v]); }
+          var sp=parseInt(q.special,10); if(!isNaN(sp)) spDraws.push([sp]);
+        }
+      });
+      if(!posDraws[0].length) throw new Error('七星彩历史解析失败');
+      var frontRes=[];
+      for(var p=0;p<6;p++){
+        var pm=calcFreqMiss(posDraws[p],0,9);
+        frontRes.push(weightedPick(buildWeights(pm.freq,pm.miss,0,9),1)[0]);
+      }
+      var spm=calcFreqMiss(spDraws,0,14);
+      var spPick=weightedPick(buildWeights(spm.freq,spm.miss,0,14),1)[0];
+      resultEl.textContent=frontRes.join(' ')+' + '+spPick;
+      hintEl.textContent='基于近'+used+'期历史：前6位按各位置数字频率+遗漏加权，特别号按0-14频率+遗漏加权。仅娱乐参考。';
+    }
+  }).catch(function(err){
+    var fallback='';
+    if(type==='ssq') fallback='🔴 '+randomPick(6,1,33).map(pad2).join(' ')+'  🔵 '+pad2(randomPick(1,1,16)[0]);
+    else if(type==='dlt') fallback='前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
+    else if(type==='kl8') fallback=randomPick(10,1,80).map(pad2).join(' ');
+    else if(type==='qxc') fallback=randomPick(6,0,9).join(' ')+' + '+randomPick(1,0,14)[0];
+    resultEl.textContent=fallback;
+    hintEl.textContent='往期历史获取失败（'+err.message+'），以上为纯随机生成，仅娱乐参考。';
+  });
 }
 
 function exp(){
