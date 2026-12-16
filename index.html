@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
 <title>彩票记录本</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f97316'/%3E%3Ctext x='50' y='69' font-size='54' text-anchor='middle' fill='%23ffffff' font-family='PingFang SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://placehold.co/180x180/f97316/ffffff.png?text=%E5%BD%A9">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif}
@@ -69,11 +73,12 @@ button:active{opacity:.8}
 
 <div class="card">
   <label>彩种</label>
-  <select id="type" onchange="autoFormatInput('myNums');autoFormatInput('drawNums')">
+  <select id="type" onchange="autoFormatInput('myNums');autoFormatInput('drawNums');autoFillDrawDate()">
     <option>双色球</option><option>大乐透</option><option>快乐8</option>
     <option>七星彩</option><option>七乐彩</option><option>足彩14场</option><option>其他</option>
   </select>
-  <label>日期</label><input id="date" type="date">
+  <label>购买日期</label><input id="date" type="date" onchange="autoFillDrawDate()">
+  <label>开奖日期（按彩种自动推荐，可手动改）</label><input id="drawDate" type="date">
   <label>期号</label><input id="issue" placeholder="如2026144 / 26144">
   <label>我买的号码</label>
   <input id="myNums" placeholder="可直接输 03071218253109" onblur="autoFormatInput('myNums')">
@@ -102,14 +107,15 @@ button:active{opacity:.8}
 
 <script>
 var DEFAULT_RECORDS = [
-  {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"","cost":10,"win":0,"detail":""},
-  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"9 4 4 3 5 3 + 13","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖"},
-  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80","cost":2,"win":0,"detail":"命中1个；未中奖"}
+  {"id":1797338869196,"type":"双色球","date":"2026-12-15","drawDate":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"","cost":10,"win":0,"detail":""},
+  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","drawDate":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"9 4 4 3 5 3 + 13","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖"},
+  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","drawDate":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80","cost":2,"win":0,"detail":"命中1个；未中奖"}
 ];
 
-var KEY='lotto_tool_v16', records=[];
+var KEY='lotto_tool_v17', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v16') ||
     localStorage.getItem('lotto_tool_v15') ||
     localStorage.getItem('lotto_tool_v14') ||
     localStorage.getItem('lotto_tool_v13') ||
@@ -142,6 +148,7 @@ try{ predHistory = JSON.parse(localStorage.getItem(PRED_KEY)||'[]'); if(!Array.i
 (function(){
   var d=new Date();
   document.getElementById('date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  autoFillDrawDate();
 })();
 
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(records)); }catch(e){} }
@@ -151,6 +158,40 @@ function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'
 function parseNums(s){ return (String(s||'').match(/\d+/g)||[]).map(Number); }
 function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
 function issueDigits(s){ return String(s||'').replace(/\D/g,''); }
+
+function nextDrawDate(type, baseStr){
+  var map={
+    '双色球':[2,4,0],
+    '大乐透':[1,3,6],
+    '七乐彩':[1,3,5],
+    '七星彩':[2,5,0],
+    '快乐8':[0,1,2,3,4,5,6]
+  };
+  var days=map[type];
+  if(!days) return '';
+  var d = baseStr ? new Date(baseStr+'T12:00:00') : new Date();
+  if(isNaN(d.getTime())) d=new Date();
+  for(var i=0;i<8;i++){
+    var cand=new Date(d.getTime()+i*86400000);
+    if(days.indexOf(cand.getDay())>=0){
+      return cand.getFullYear()+'-'+pad2(cand.getMonth()+1)+'-'+pad2(cand.getDate());
+    }
+  }
+  return '';
+}
+
+function autoFillDrawDate(){
+  var type=document.getElementById('type').value;
+  var base=document.getElementById('date').value;
+  var dd=document.getElementById('drawDate');
+  if(!dd.value || dd.dataset.auto==='1'){
+    var suggest=nextDrawDate(type,base);
+    if(suggest){
+      dd.value=suggest;
+      dd.dataset.auto='1';
+    }
+  }
+}
 
 function splitDigits(str, count, min, max){
   str=String(str||'').replace(/\D/g,'');
@@ -437,16 +478,17 @@ function fetchSzHistory(type){
   });
 }
 
-function fetchDrawByIssue(type,issue,date){
-  issue=String(issue||'').trim(); date=String(date||'').trim();
+function fetchDrawByIssue(type,issue,date,drawDate){
+  issue=String(issue||'').trim(); date=String(date||'').trim(); drawDate=String(drawDate||'').trim();
   var tail=issueTail(issue);
   function pickFromHistory(hist){
     if(tail){
       for(var i=0;i<hist.length;i++){ if(issueTail(hist[i].issue)===tail) return {item:hist[i]}; }
       return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
     }
-    if(date){
-      for(var i=0;i<hist.length;i++){ if(String(hist[i].date||'').indexOf(date)===0) return {item:hist[i]}; }
+    var dTarget = drawDate || date;
+    if(dTarget){
+      for(var i=0;i<hist.length;i++){ if(String(hist[i].date||'').indexOf(dTarget)===0) return {item:hist[i]}; }
       return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
     }
     return {notDraw:true, latestIssue:hist.length?hist[0].issue:''};
@@ -474,10 +516,10 @@ function syncAll(){
   var types=['双色球','大乐透','快乐8','七星彩','七乐彩'];
   var targets=records.filter(function(r){ return types.indexOf(r.type)>=0; });
   if(!targets.length){ document.getElementById('msg').textContent='没有可更新开奖的记录。'; return; }
-  document.getElementById('msg').textContent='正在按期号更新开奖信息...';
+  document.getElementById('msg').textContent='正在按期号/开奖日期更新开奖信息...';
   var ok=0, wait=0, fail=0, notes=[];
   Promise.all(targets.map(function(r){
-    return fetchDrawByIssue(r.type,r.issue,r.date).then(function(res){
+    return fetchDrawByIssue(r.type,r.issue,r.date,r.drawDate).then(function(res){
       if(res.notDraw){
         wait++;
         notes.push(r.type+(r.issue?'('+r.issue+')':'')+'：尚未查到');
@@ -607,8 +649,11 @@ function add(){
     }else win=res.win;
   }
   records.push({
-    id:Date.now(), type:type, date:document.getElementById('date').value,
-    issue:document.getElementById('issue').value.trim(), myNums:my, drawNums:draw,
+    id:Date.now(), type:type,
+    date:document.getElementById('date').value,
+    drawDate:document.getElementById('drawDate').value,
+    issue:document.getElementById('issue').value.trim(),
+    myNums:my, drawNums:draw,
     cost:Number(document.getElementById('cost').value||0), win:win, detail:detail
   });
   save(); render();
@@ -617,6 +662,8 @@ function add(){
   document.getElementById('issue').value='';
   document.getElementById('win').value=0;
   document.getElementById('cost').value=2;
+  document.getElementById('drawDate').dataset.auto='1';
+  autoFillDrawDate();
   document.getElementById('msg').textContent='已保存'+(detail?('：'+detail):'');
 }
 
@@ -648,6 +695,10 @@ function fix(id){
 function migrateRecords(){
   var changed=false;
   records.forEach(function(r){
+    if(!r.drawDate){
+      var sug=nextDrawDate(r.type,r.date);
+      if(sug){ r.drawDate=sug; changed=true; }
+    }
     if(r.type==='七星彩' && issueDigits(r.issue).slice(-5)==='26144'){
       if(!r.drawNums || r.drawNums==='9 4 4 3 5 3 + 1'){
         r.drawNums='9 4 4 3 5 3 + 13'; changed=true;
@@ -725,7 +776,8 @@ function render(){
     var tagClass=!drawn?'wait-tag':(profit?'':'miss');
     var tagText=!drawn?'待开奖':(Number(r.win)>0?(profit?'中 '+r.win+' 元':'回本 '+r.win+' 元'):'未中');
     div.innerHTML=
-      '<div class="item-head"><span><b>'+esc(r.date)+'</b> · '+esc(r.type)+' <span style="color:#9cb5a9">'+esc(r.issue)+'</span></span><span class="tag '+tagClass+'">'+tagText+'</span></div>'+
+      '<div class="item-head"><span><b>'+esc(r.type)+'</b> <span style="color:#9cb5a9">'+esc(r.issue)+'</span></span><span class="tag '+tagClass+'">'+tagText+'</span></div>'+
+      '<div class="small">购买日期：'+esc(r.date||'—')+' ｜ 开奖日期：'+esc(r.drawDate||'—')+'</div>'+
       '<div style="margin:6px 0;color:#e5f0ea">我买：'+esc(r.myNums)+'</div>'+
       (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
       (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
@@ -736,7 +788,6 @@ function render(){
   });
 }
 
-// ===== 历史加权预测 =====
 function weightedPick(weights,count){
   var pool=weights.slice(), res=[];
   while(res.length<count && pool.length){
@@ -779,11 +830,9 @@ function randomPick(count,min,max){
   }
   return res.sort(function(a,b){return a-b;});
 }
-
 function typeDisplayName(code){
   return {'ssq':'双色球','dlt':'大乐透','kl8':'快乐8','qxc':'七星彩'}[code]||code;
 }
-
 function addPredRecord(typeCode, numsText, usedCount, isRandom){
   var item={
     id: Date.now() + Math.floor(Math.random()*1000),
@@ -797,14 +846,12 @@ function addPredRecord(typeCode, numsText, usedCount, isRandom){
   savePred();
   renderPredHistory();
 }
-
 function delPred(id){
   if(!confirm('删除这条生成记录？')) return;
   predHistory=predHistory.filter(function(x){ return x.id!==id; });
   savePred();
   renderPredHistory();
 }
-
 function renderPredHistory(){
   var box=document.getElementById('predHistoryList');
   if(!box) return;
