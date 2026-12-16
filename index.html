@@ -82,7 +82,7 @@ button:active{opacity:.8}
 <div class="card">
   <div style="font-weight:600;color:#a7f3d0">命中分布（最近60条）</div>
   <div class="grid" id="grid"></div>
-  <div class="small" style="margin-top:6px">绿格=中奖　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
+  <div class="small" style="margin-top:6px">绿格=盈利中奖　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
 </div>
 
 <div class="card">
@@ -103,9 +103,10 @@ var DEFAULT_RECORDS = [
   {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
 ];
 
-var KEY='lotto_tool_v12', records=[];
+var KEY='lotto_tool_v13', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v12') ||
     localStorage.getItem('lotto_tool_v11') ||
     localStorage.getItem('lotto_tool_v10') ||
     localStorage.getItem('lotto_tool_v9') ||
@@ -301,7 +302,6 @@ function splitQxc(s){
   };
 }
 
-// ===== 代理与请求层 =====
 var PROXIES = [
   function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
   function(u){ return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
@@ -310,18 +310,13 @@ var PROXIES = [
 ];
 
 function fetchJsonWithTimeout(url, ms){
-  ms = ms || 12000;
+  ms = ms || 9000;
   return new Promise(function(resolve, reject){
     var done = false;
     var timer = setTimeout(function(){
       if(!done){ done = true; reject(new Error('请求超时')); }
     }, ms);
-    fetch(url, {
-      cache: 'no-store',
-      headers: {
-        'Accept': 'application/json, text/plain, */*'
-      }
-    }).then(function(r){
+    fetch(url, { cache: 'no-store' }).then(function(r){
       if(done) return;
       if(!r.ok){ done = true; clearTimeout(timer); reject(new Error('HTTP '+r.status)); return; }
       return r.text();
@@ -342,16 +337,35 @@ function fetchJsonWithFallback(url){
   function next(){
     if(idx >= urls.length) return Promise.reject(new Error('所有线路均失败'));
     var u = urls[idx++];
-    return fetchJsonWithTimeout(u, 10000).catch(function(){ return next(); });
+    return fetchJsonWithTimeout(u, 8000).catch(function(){ return next(); });
   }
   return next();
 }
 
-// ===== 深圳市政府数据开放平台 API =====
 var SZ_APP_KEY = '0320c95b25e74449bf7ad1155dbe9b11';
 var SZ_API_URL = 'https://opendata.sz.gov.cn/api/29200_00803607/1/service.xhtml';
 
 function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
+
+// 国内免代理接口优先
+function fetchDomesticApi(type, issue, date){
+  var nameMap = {'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
+  var name = nameMap[type];
+  var url = 'https://api.pearktrue.cn/api/lottery/?name=' + name;
+  return fetchJsonWithTimeout(url, 8000).then(function(j){
+    var d = j && (j.data || j.result);
+    if(Array.isArray(d)) d = d[0];
+    if(!d) throw new Error('国内接口无数据');
+    var period = String(d.period || d.expect || d.issue || d.qh || d.lotteryDrawNum || '');
+    var rawNum = String(d.number || d.openCode || d.numbers || d.result || d.code || '');
+    if(!rawNum) throw new Error('国内接口无号码');
+    var tail = issueTail(issue);
+    if(tail && period && issueTail(period) !== tail){
+      throw new Error('国内接口期号不匹配('+period+')');
+    }
+    return { issue: period || issue, drawNums: rawNum };
+  });
+}
 
 function fetchSzList(){
   var url = SZ_API_URL + '?appKey=' + SZ_APP_KEY + '&page=1&rows=200';
@@ -416,7 +430,6 @@ function formatSz(type, item){
   return basic.join(' ');
 }
 
-// ===== 体彩官方接口 =====
 function fetchSporttery(type, issue, date){
   var gameNo = type === '大乐透' ? '85' : '04';
   var url = 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=100&isVerify=1&pageNo=1';
@@ -466,7 +479,9 @@ function formatSporttery(type, item){
 
 function fetchDrawByIssue(type, issue, date){
   if(type==='双色球' || type==='快乐8' || type==='七乐彩'){
-    return fetchSzDraw(type, issue, date);
+    return fetchDomesticApi(type, issue, date).catch(function(){
+      return fetchSzDraw(type, issue, date);
+    });
   }
   if(type==='大乐透' || type==='七星彩'){
     return fetchSporttery(type, issue, date);
@@ -696,7 +711,10 @@ function render(){
   var cost=0,win=0,done=0,hits=0,typeMap={};
   records.forEach(function(r){
     cost+=Number(r.cost)||0; win+=Number(r.win)||0;
-    if(r.drawNums||Number(r.win)>0){ done++; if(Number(r.win)>0) hits++; }
+    if(r.drawNums||Number(r.win)>0){
+      done++;
+      if(Number(r.win) > Number(r.cost)) hits++;
+    }
     if(!typeMap[r.type]) typeMap[r.type]={cost:0,win:0,n:0};
     typeMap[r.type].cost+=Number(r.cost)||0;
     typeMap[r.type].win+=Number(r.win)||0;
@@ -706,7 +724,7 @@ function render(){
   n.textContent=(net>=0?'+':'')+net.toFixed(2)+' 元';
   n.className='big '+(net>=0?'pos':'neg');
   var rate=done?(hits/done*100).toFixed(1):'0.0';
-  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 中奖率 '+rate+'%';
+  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 命中率 '+rate+'%';
   var ts='';
   Object.keys(typeMap).forEach(function(k){
     var t=typeMap[k];
@@ -718,17 +736,18 @@ function render(){
   records.slice(-60).forEach(function(r){
     var d=document.createElement('div');
     var drawn=!!(r.drawNums||Number(r.win)>0);
-    d.className='cell '+(drawn?(Number(r.win)>0?'hit':''):'wait');
+    d.className='cell '+(drawn?(Number(r.win)>Number(r.cost)?'hit':''):'wait');
     grid.appendChild(d);
   });
 
   var list=document.getElementById('list'); list.innerHTML='';
   if(!records.length) list.innerHTML='<div class="small">还没有记录</div>';
   records.slice().reverse().forEach(function(r){
-    var drawn=!!(r.drawNums||Number(r.win)>0), hit=Number(r.win)>0;
+    var drawn=!!(r.drawNums||Number(r.win)>0);
+    var profit = Number(r.win) > Number(r.cost);
     var div=document.createElement('div'); div.className='item';
     div.innerHTML=
-      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!hit?'miss':'')+'">'+(!drawn?'待开奖':(hit?'中 '+r.win+' 元':'未中'))+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!profit?'miss':'')+'">'+(!drawn?'待开奖':(Number(r.win)>0?(profit?'中 '+r.win+' 元':'回本 '+r.win+' 元'):'未中'))+'</span></div>'+
       '<div style="margin:5px 0;color:#cfe4da">我买：'+esc(r.myNums)+'</div>'+
       (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
       (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
@@ -768,21 +787,12 @@ function generatePrediction(){
   resultEl.textContent='正在获取历史数据...';
 
   if(type==='ssq'){
-    fetchSzList().then(function(arr){
-      var list = arr.filter(function(item){ return String(item.WFYWM||item.wfywm||'').toUpperCase() === 'B001'; });
-      if(!list.length) throw new Error('无数据');
-      var reds={}, blues={};
-      list.slice(0,30).forEach(function(item){
-        var r=parseNums(item.KJJBHM || item.kjjbhm || '');
-        var b=parseNums(item.TSHM || item.tshm || '');
-        r.forEach(function(n){ reds[n]=(reds[n]||0)+1; });
-        if(b[0]!=null) blues[b[0]]=(blues[b[0]]||0)+1;
-      });
-      var redPool=weightedSample(reds,6,1,33);
-      var bluePool=weightedSample(blues,1,1,16);
-      resultEl.textContent='🔴 '+redPool.map(pad2).join(' ')+'  🔵 '+pad2(bluePool[0]);
+    fetchDomesticApi('双色球','','').then(function(res){
+      var r=parseNums(res.drawNums);
+      if(r.length>=7) resultEl.textContent='🔴 '+r.slice(0,6).map(pad2).join(' ')+'  🔵 '+pad2(r[6]);
+      else throw new Error();
     }).catch(function(){
-      resultEl.textContent='获取失败，随机：🔴 '+randomPick(6,1,33).map(pad2).join(' ')+'  🔵 '+pad2(randomPick(1,1,16)[0]);
+      resultEl.textContent='🔴 '+randomPick(6,1,33).map(pad2).join(' ')+'  🔵 '+pad2(randomPick(1,1,16)[0]);
     });
   } else if(type==='dlt'){
     var url2='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=30&isVerify=1&pageNo=1';
@@ -800,28 +810,25 @@ function generatePrediction(){
       var bp=weightedSample(back,2,1,12);
       resultEl.textContent='前区 '+fp.map(pad2).join(' ')+'  +  后区 '+bp.map(pad2).join(' ');
     }).catch(function(){
-      resultEl.textContent='获取失败，随机：前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
+      resultEl.textContent='前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
     });
   } else if(type==='kl8'){
-    fetchSzList().then(function(arr){
-      var list = arr.filter(function(item){ return String(item.WFYWM||item.wfywm||'').toUpperCase() === 'ZCKL8'; });
-      if(!list.length) throw new Error('无数据');
-      var freq={};
-      list.slice(0,30).forEach(function(item){
-        parseNums(item.KJJBHM || item.kjjbhm || '').forEach(function(n){ freq[n]=(freq[n]||0)+1; });
-      });
-      var pool=weightedSample(freq,10,1,80);
-      resultEl.textContent=pool.map(pad2).join(' ');
+    fetchDomesticApi('快乐8','','').then(function(res){
+      var nums=parseNums(res.drawNums);
+      if(nums.length>=20){
+        var freq={};
+        nums.slice(0,20).forEach(function(n){freq[n]=(freq[n]||0)+1;});
+        resultEl.textContent=weightedSample(freq,10,1,80).map(pad2).join(' ');
+      }else throw new Error();
     }).catch(function(){
-      resultEl.textContent='获取失败，随机：'+randomPick(10,1,80).map(pad2).join(' ');
+      resultEl.textContent=randomPick(10,1,80).map(pad2).join(' ');
     });
   } else if(type==='qxc'){
     var url4='https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=04&provinceId=0&pageSize=30&isVerify=1&pageNo=1';
     fetchJsonWithFallback(url4).then(function(j){
       var list=j.value&&j.value.list;
       if(!list||!list.length) throw new Error('无数据');
-      var fmt=formatSporttery('七星彩', list[0]);
-      resultEl.textContent=fmt;
+      resultEl.textContent=formatSporttery('七星彩', list[0]);
     }).catch(function(){
       var front=randomPick(6,0,9).map(String);
       var sp=String(randomPick(1,0,14)[0]);
