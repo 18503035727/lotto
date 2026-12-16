@@ -82,7 +82,7 @@ button:active{opacity:.8}
 <div class="card">
   <div style="font-weight:600;color:#a7f3d0">命中分布（最近60条）</div>
   <div class="grid" id="grid"></div>
-  <div class="small" style="margin-top:6px">绿格=有奖金　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
+  <div class="small" style="margin-top:6px">绿格=中奖　暗格=未中　虚线=待开奖；具体号码往下看“明细记录”</div>
 </div>
 
 <div class="card">
@@ -103,9 +103,11 @@ var DEFAULT_RECORDS = [
   {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
 ];
 
-var KEY='lotto_tool_v10', records=[];
+var KEY='lotto_tool_v12', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v11') ||
+    localStorage.getItem('lotto_tool_v10') ||
     localStorage.getItem('lotto_tool_v9') ||
     localStorage.getItem('lotto_tool_v8') ||
     localStorage.getItem('lotto_tool_v7') ||
@@ -304,12 +306,11 @@ var PROXIES = [
   function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
   function(u){ return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
   function(u){ return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); },
-  function(u){ return 'https://cors.lol/?url=' + encodeURIComponent(u); },
-  function(u){ return 'https://proxy.cors.sh/' + u; }
+  function(u){ return 'https://cors.lol/?url=' + encodeURIComponent(u); }
 ];
 
 function fetchJsonWithTimeout(url, ms){
-  ms = ms || 10000;
+  ms = ms || 12000;
   return new Promise(function(resolve, reject){
     var done = false;
     var timer = setTimeout(function(){
@@ -318,8 +319,6 @@ function fetchJsonWithTimeout(url, ms){
     fetch(url, {
       cache: 'no-store',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1',
-        'Referer': 'https://www.cwl.gov.cn/',
         'Accept': 'application/json, text/plain, */*'
       }
     }).then(function(r){
@@ -348,54 +347,98 @@ function fetchJsonWithFallback(url){
   return next();
 }
 
-// ===== RollToolsApi 兜底 =====
-function fetchRollTools(type, issue){
-  var codeMap = {'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
-  var code = codeMap[type];
-  var tail = issueTail(issue);
-  var url = 'https://www.mxnzp.com/api/lottery/common/history?code='+code+'&size=60';
-  return fetchJsonWithTimeout(url, 8000).then(function(j){
-    if(j.code !== 1 || !j.data || !j.data.length) throw new Error('RollTools 无数据');
-    var arr = j.data;
-    var hit = null;
-    if(tail){
-      for(var i=0;i<arr.length;i++){
-        if(issueTail(arr[i].expect) === tail){ hit = arr[i]; break; }
-      }
-    }
-    if(!hit) hit = arr[0];
-    if(!hit) throw new Error('RollTools 未找到匹配期号');
-    return { issue: hit.expect, drawNums: hit.openCode };
+// ===== 深圳市政府数据开放平台 API =====
+var SZ_APP_KEY = '0320c95b25e74449bf7ad1155dbe9b11';
+var SZ_API_URL = 'https://opendata.sz.gov.cn/api/29200_00803607/1/service.xhtml';
+
+function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
+
+function fetchSzList(){
+  var url = SZ_API_URL + '?appKey=' + SZ_APP_KEY + '&page=1&rows=200';
+  return fetchJsonWithFallback(url).then(function(j){
+    if(!j) throw new Error('无返回');
+    var arr = j.data || j.result || j.rows || (j.data && j.data.rows) || [];
+    if(!Array.isArray(arr) || !arr.length) throw new Error('深圳平台接口无数据');
+    return arr;
   });
 }
 
-// ===== 官方接口与格式化 =====
-function issueTail(s){ return String(s||'').replace(/\D/g,'').slice(-4); }
-
-function matchRecord(arr, issue, date, numKey, dateKey){
+function fetchSzDraw(type, issue, date){
+  var wfywmMap = {'双色球':'B001', '快乐8':'ZCKL8', '七乐彩':'QL730'};
+  var targetWfywm = wfywmMap[type];
   var tail = issueTail(issue);
-  if(tail){
-    for(var i=0;i<arr.length;i++){
-      if(issueTail(arr[i][numKey]) === tail) return arr[i];
+
+  return fetchSzList().then(function(arr){
+    var filtered = arr.filter(function(item){
+      return String(item.WFYWM || item.wfywm || '').toUpperCase() === targetWfywm;
+    });
+    if(!filtered.length) filtered = arr;
+
+    var hit = null;
+    if(tail){
+      for(var i=0;i<filtered.length;i++){
+        if(issueTail(filtered[i].KJQH || filtered[i].kjqh) === tail){ hit = filtered[i]; break; }
+      }
     }
-    return null;
-  }
-  if(date){
-    for(var i=0;i<arr.length;i++){
-      if(String(arr[i][dateKey]||'').indexOf(String(date).trim()) === 0) return arr[i];
+    if(!hit && date){
+      for(var i=0;i<filtered.length;i++){
+        var dstr = String(filtered[i].KJSJ || filtered[i].kjsj || '');
+        if(dstr.indexOf(String(date).trim()) === 0){ hit = filtered[i]; break; }
+      }
     }
-    return null;
-  }
-  return arr[0] || null;
+    if(!hit && filtered.length) hit = filtered[0];
+    if(!hit) throw new Error('未找到对应期号/日期的开奖');
+    return { issue: hit.KJQH || hit.kjqh, drawNums: formatSz(type, hit) };
+  });
 }
 
-function formatCwl(type, item){
-  var red = String(item.red||'').replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
-  var blue = String(item.blue||'').replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
-  if(type==='双色球') return red.slice(0,6).join(' ') + (blue[0] ? ' + ' + blue[0] : '');
-  if(type==='快乐8') return red.slice(0,20).join(' ');
-  if(type==='七乐彩') return red.slice(0,7).join(' ') + (blue[0] ? ' + ' + blue[0] : '');
-  return red.join(' ');
+function formatSz(type, item){
+  var rawBasic = item.KJJBHM || item.kjjbhm || item.openCode || '';
+  var rawSpecial = item.TSHM || item.tshm || item.blue || '';
+  var basic = String(rawBasic).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
+  var special = String(rawSpecial).replace(/[^0-9,\s]/g,' ').split(/[,，\s]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
+
+  if(type==='双色球'){
+    if(rawBasic.indexOf('+')>=0){
+      var p=rawBasic.split('+');
+      var r=parseNums(p[0]), b=parseNums(p[1]);
+      return r.slice(0,6).map(pad2).join(' ') + (b[0]!=null ? ' + '+pad2(b[0]) : '');
+    }
+    return basic.slice(0,6).join(' ') + (special[0] ? ' + '+special[0] : '');
+  }
+  if(type==='快乐8'){
+    if(basic.length < 20) basic = String(rawBasic).replace(/\D/g,'').match(/.{1,2}/g) || basic;
+    return basic.slice(0,20).join(' ');
+  }
+  if(type==='七乐彩'){
+    return basic.slice(0,7).join(' ') + (special[0] ? ' + '+special[0] : '');
+  }
+  return basic.join(' ');
+}
+
+// ===== 体彩官方接口 =====
+function fetchSporttery(type, issue, date){
+  var gameNo = type === '大乐透' ? '85' : '04';
+  var url = 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=100&isVerify=1&pageNo=1';
+  return fetchJsonWithFallback(url).then(function(j){
+    var list = (j.value && j.value.list) || [];
+    if(!list.length) throw new Error('体彩接口无开奖数据');
+    var tail = issueTail(issue);
+    var hit = null;
+    if(tail){
+      for(var i=0;i<list.length;i++){
+        if(issueTail(list[i].lotteryDrawNum) === tail){ hit = list[i]; break; }
+      }
+    }
+    if(!hit && date){
+      for(var i=0;i<list.length;i++){
+        if(String(list[i].lotteryDrawTime||'').indexOf(String(date).trim()) === 0){ hit = list[i]; break; }
+      }
+    }
+    if(!hit) hit = list[0];
+    if(!hit) throw new Error('未找到对应期号/日期的开奖');
+    return { issue: hit.lotteryDrawNum, drawNums: formatSporttery(type, hit) };
+  });
 }
 
 function formatSporttery(type, item){
@@ -403,11 +446,6 @@ function formatSporttery(type, item){
   if(type==='大乐透'){
     var toks = raw.split(/[\s,+]+/).filter(Boolean).map(function(x){ return pad2(parseInt(x,10)); });
     if(toks.length >= 7) return toks.slice(0,5).join(' ') + ' + ' + toks.slice(5,7).join(' ');
-    var d = raw.replace(/\D/g,'');
-    if(d.length >= 14){
-      var arr=[]; for(var i=0;i<14;i+=2) arr.push(d.slice(i,i+2));
-      return arr.slice(0,5).join(' ') + ' + ' + arr.slice(5,7).join(' ');
-    }
     return raw;
   }
   if(type==='七星彩'){
@@ -426,37 +464,9 @@ function formatSporttery(type, item){
   return raw;
 }
 
-function fetchCwl(type, issue, date){
-  var nameMap = {'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'};
-  var name = nameMap[type];
-  var url = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name='+name+'&issueCount=100&issueStart=&issueEnd=&dayStart=&dayEnd=';
-  return fetchJsonWithFallback(url).then(function(j){
-    var arr = j.result || (j.data && j.data.result) || [];
-    if(!arr.length) throw new Error('福彩接口无开奖数据');
-    var hit = matchRecord(arr, issue, date, 'code', 'date');
-    if(!hit) throw new Error('未找到对应期号/日期的开奖');
-    return { issue: hit.code, drawNums: formatCwl(type, hit) };
-  });
-}
-
-function fetchSporttery(type, issue, date){
-  var gameNo = type === '大乐透' ? '85' : '04';
-  var url = 'https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo='+gameNo+'&provinceId=0&pageSize=100&isVerify=1&pageNo=1';
-  return fetchJsonWithFallback(url).then(function(j){
-    var list = (j.value && j.value.list) || [];
-    if(!list.length) throw new Error('体彩接口无开奖数据');
-    var hit = matchRecord(list, issue, date, 'lotteryDrawNum', 'lotteryDrawTime');
-    if(!hit) throw new Error('未找到对应期号/日期的开奖');
-    return { issue: hit.lotteryDrawNum, drawNums: formatSporttery(type, hit) };
-  });
-}
-
 function fetchDrawByIssue(type, issue, date){
   if(type==='双色球' || type==='快乐8' || type==='七乐彩'){
-    return fetchCwl(type, issue, date).catch(function(){
-      // 官方福彩接口失败时，用 RollToolsApi 兜底
-      return fetchRollTools(type, issue);
-    });
+    return fetchSzDraw(type, issue, date);
   }
   if(type==='大乐透' || type==='七星彩'){
     return fetchSporttery(type, issue, date);
@@ -464,7 +474,6 @@ function fetchDrawByIssue(type, issue, date){
   return Promise.reject(new Error('该彩种不支持自动抓取'));
 }
 
-// ===== 更新逻辑 =====
 function syncAll(){
   var types = ['双色球','大乐透','快乐8','七星彩','七乐彩'];
   var targets = records.filter(function(r){ return types.indexOf(r.type) >= 0; });
@@ -478,7 +487,7 @@ function syncAll(){
     return fetchDrawByIssue(r.type, r.issue, r.date).then(function(res){
       var draw = smartFormat(r.type, res.drawNums, true);
       r.drawNums = draw;
-      if(!r.issue) r.issue = res.issue;
+      if(!r.issue && res.issue) r.issue = res.issue;
       var result = autoPrize(r.type, r.myNums, draw);
       if(result){
         r.detail = result.detail;
@@ -497,7 +506,6 @@ function syncAll(){
   });
 }
 
-// ===== 中奖判定 =====
 function autoPrize(type,my,draw){
   if(!my||!draw) return null;
   my=smartFormat(type,my,false);
@@ -698,7 +706,7 @@ function render(){
   n.textContent=(net>=0?'+':'')+net.toFixed(2)+' 元';
   n.className='big '+(net>=0?'pos':'neg');
   var rate=done?(hits/done*100).toFixed(1):'0.0';
-  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 命中率 '+rate+'%';
+  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 中奖率 '+rate+'%';
   var ts='';
   Object.keys(typeMap).forEach(function(k){
     var t=typeMap[k];
@@ -731,7 +739,6 @@ function render(){
   });
 }
 
-// ===== 预测模块（为保持体积，仅保留随机逻辑） =====
 function weightedSample(freqObj, count, min, max){
   var weights=[];
   for(var n=min;n<=max;n++) weights.push({num:n,w:(freqObj[n]||0)+1});
@@ -761,14 +768,13 @@ function generatePrediction(){
   resultEl.textContent='正在获取历史数据...';
 
   if(type==='ssq'){
-    var url='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=';
-    fetchJsonWithFallback(url).then(function(j){
-      var arr=j.result||[];
-      if(!arr.length) throw new Error('无数据');
+    fetchSzList().then(function(arr){
+      var list = arr.filter(function(item){ return String(item.WFYWM||item.wfywm||'').toUpperCase() === 'B001'; });
+      if(!list.length) throw new Error('无数据');
       var reds={}, blues={};
-      arr.forEach(function(item){
-        var r=String(item.red||'').split(/[,，\s]+/).filter(Boolean).map(Number);
-        var b=String(item.blue||'').split(/[,，\s]+/).filter(Boolean).map(Number);
+      list.slice(0,30).forEach(function(item){
+        var r=parseNums(item.KJJBHM || item.kjjbhm || '');
+        var b=parseNums(item.TSHM || item.tshm || '');
         r.forEach(function(n){ reds[n]=(reds[n]||0)+1; });
         if(b[0]!=null) blues[b[0]]=(blues[b[0]]||0)+1;
       });
@@ -797,13 +803,12 @@ function generatePrediction(){
       resultEl.textContent='获取失败，随机：前区 '+randomPick(5,1,35).map(pad2).join(' ')+'  +  后区 '+randomPick(2,1,12).map(pad2).join(' ');
     });
   } else if(type==='kl8'){
-    var url3='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=kl8&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=';
-    fetchJsonWithFallback(url3).then(function(j){
-      var arr=j.result||[];
-      if(!arr.length) throw new Error('无数据');
+    fetchSzList().then(function(arr){
+      var list = arr.filter(function(item){ return String(item.WFYWM||item.wfywm||'').toUpperCase() === 'ZCKL8'; });
+      if(!list.length) throw new Error('无数据');
       var freq={};
-      arr.forEach(function(item){
-        String(item.red||'').split(/[,，\s]+/).filter(Boolean).map(Number).forEach(function(n){ freq[n]=(freq[n]||0)+1; });
+      list.slice(0,30).forEach(function(item){
+        parseNums(item.KJJBHM || item.kjjbhm || '').forEach(function(n){ freq[n]=(freq[n]||0)+1; });
       });
       var pool=weightedSample(freq,10,1,80);
       resultEl.textContent=pool.map(pad2).join(' ');
