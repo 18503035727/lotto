@@ -66,11 +66,11 @@ button:active{opacity:.8}
   <label>日期</label><input id="date" type="date">
   <label>期号</label><input id="issue" placeholder="如2026143">
   <label>我买的号码</label>
-  <input id="myNums" placeholder="可直接输 3168254 或 3 1 6 8 2 5 + 4" onblur="autoFormatInput('myNums')">
+  <input id="myNums" placeholder="可直接输 03071218253109" onblur="autoFormatInput('myNums')">
   <div class="hint">不用管空格和+号，离开输入框会自动补零、加空格、补+号；七星彩特别号支持两位（如13）。</div>
 
   <label>开奖号码（可留空，后面自动抓或补开奖）</label>
-  <input id="drawNums" placeholder="开奖后填这里" onblur="autoFormatInput('drawNums')">
+  <input id="drawNums" placeholder="开奖后填这里，快乐8自动按20个号整理" onblur="autoFormatInput('drawNums')">
 
   <label>投入（元）</label><input id="cost" type="number" value="2" step="0.01">
   <label>中奖金额（元，自动算固定奖；浮动奖手动填）</label><input id="win" type="number" value="0" step="0.01">
@@ -103,9 +103,10 @@ var DEFAULT_RECORDS = [
   {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"","cost":2,"win":0,"detail":""}
 ];
 
-var KEY='lotto_tool_v7', records=[];
+var KEY='lotto_tool_v8', records=[];
 try{
   var saved = localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v7') ||
     localStorage.getItem('lotto_tool_v6') ||
     localStorage.getItem('lotto_tool_v5') ||
     localStorage.getItem('lotto_tool_v4') ||
@@ -183,7 +184,7 @@ function tokensToNums(part, count, min, max){
   return splitDigits(all, count, min, max);
 }
 
-function smartFormat(type, raw){
+function smartFormat(type, raw, isDraw){
   var s=String(raw||'').replace(/＋/g,'+').replace(/[^0-9+\s,，、]/g,' ').replace(/\s+/g,' ').trim();
   if(!s) return '';
 
@@ -209,7 +210,7 @@ function smartFormat(type, raw){
     var leftCount,leftMin,leftMax,rightCount=0,rightMin=0,rightMax=0;
     if(type==='双色球'){leftCount=6;leftMin=1;leftMax=33;rightCount=1;rightMin=1;rightMax=16;}
     else if(type==='大乐透'){leftCount=5;leftMin=1;leftMax=35;rightCount=2;rightMin=1;rightMax=12;}
-    else if(type==='快乐8'){leftCount=10;leftMin=1;leftMax=80;}
+    else if(type==='快乐8'){leftCount=isDraw?20:10;leftMin=1;leftMax=80;}
     else if(type==='七乐彩'){leftCount=7;leftMin=1;leftMax=30;}
 
     var hasPlus=s.indexOf('+')>=0;
@@ -270,7 +271,7 @@ function autoFormatInput(id){
   var type=document.getElementById('type').value;
   var v=el.value.trim();
   if(!v) return;
-  el.value=smartFormat(type,v);
+  el.value=smartFormat(type,v,id==='drawNums');
 }
 
 function splitPlus(s){
@@ -337,7 +338,7 @@ function syncAll(){
   pending.forEach(function(r){
     chain=chain.then(function(){
       return fetchDrawByIssue(r.type, r.issue).then(function(res){
-        r.drawNums=smartFormat(r.type,res.drawNums);
+        r.drawNums=smartFormat(r.type,res.drawNums,true);
         if(!r.issue) r.issue=res.issue;
         var result=autoPrize(r.type,r.myNums,r.drawNums);
         if(result){
@@ -359,8 +360,8 @@ function syncAll(){
 
 function autoPrize(type,my,draw){
   if(!my||!draw) return null;
-  my=smartFormat(type,my);
-  draw=smartFormat(type,draw);
+  my=smartFormat(type,my,false);
+  draw=smartFormat(type,draw,true);
 
   if(type==='七星彩'){
     var aq=splitQxc(my), bq=splitQxc(draw);
@@ -450,8 +451,8 @@ function autoPrize(type,my,draw){
 
 function add(){
   var type=document.getElementById('type').value;
-  var my=smartFormat(type,document.getElementById('myNums').value.trim());
-  var draw=smartFormat(type,document.getElementById('drawNums').value.trim());
+  var my=smartFormat(type,document.getElementById('myNums').value.trim(),false);
+  var draw=smartFormat(type,document.getElementById('drawNums').value.trim(),true);
   document.getElementById('myNums').value=my;
   document.getElementById('drawNums').value=draw;
 
@@ -498,7 +499,7 @@ function fix(id){
     r.drawNums=''; r.win=0; r.detail='';
     save(); render(); return;
   }
-  draw=smartFormat(r.type,draw);
+  draw=smartFormat(r.type,draw,true);
   var res=autoPrize(r.type,r.myNums,draw), win=0;
   if(res){
     if(res.isFloat){
@@ -510,11 +511,43 @@ function fix(id){
   r.drawNums=draw; r.win=win; save(); render();
 }
 
+function migrateRecords(){
+  var changed=false;
+  records.forEach(function(r){
+    if(r.type==='七星彩'){
+      var ds=String(r.drawNums||'').trim();
+      if((String(r.issue).indexOf('26144')>=0 || r.date==='2026-12-15') && ds==='9 4 4 3 5 3 + 1'){
+        r.drawNums='9 4 4 3 5 3 + 13';
+        changed=true;
+      }
+    }
+    if(r.myNums){
+      var fmtMy=smartFormat(r.type, r.myNums, false);
+      if(fmtMy && fmtMy!==r.myNums){ r.myNums=fmtMy; changed=true; }
+    }
+    if(r.drawNums){
+      var fmtDraw=smartFormat(r.type, r.drawNums, true);
+      if(fmtDraw && fmtDraw!==r.drawNums){ r.drawNums=fmtDraw; changed=true; }
+      var res=autoPrize(r.type, r.myNums, r.drawNums);
+      if(res){
+        if(!res.isFloat){
+          if(Number(r.win)!==Number(res.win) || r.detail!==res.detail){
+            r.win=res.win; r.detail=res.detail; changed=true;
+          }
+        }else if(r.detail!==res.detail){
+          r.detail=res.detail; changed=true;
+        }
+      }
+    }
+  });
+  if(changed) save();
+}
+
 function render(){
   var cost=0,win=0,done=0,hits=0,typeMap={};
   records.forEach(function(r){
     cost+=Number(r.cost)||0; win+=Number(r.win)||0;
-    if(r.drawNums||Number(r.win)>0){ done++; if(Number(r.win)>0) hits++; }
+    if(r.drawNums||Number(r.win)>0){ done++; if(Number(r.win) > Number(r.cost)) hits++; }
     if(!typeMap[r.type]) typeMap[r.type]={cost:0,win:0,n:0};
     typeMap[r.type].cost+=Number(r.cost)||0;
     typeMap[r.type].win+=Number(r.win)||0;
@@ -536,17 +569,17 @@ function render(){
   records.slice(-60).forEach(function(r){
     var d=document.createElement('div');
     var drawn=!!(r.drawNums||Number(r.win)>0);
-    d.className='cell '+(drawn?(Number(r.win)>0?'hit':''):'wait');
+    d.className='cell '+(drawn?(Number(r.win)>Number(r.cost)?'hit':''):'wait');
     grid.appendChild(d);
   });
 
   var list=document.getElementById('list'); list.innerHTML='';
   if(!records.length) list.innerHTML='<div class="small">还没有记录</div>';
   records.slice().reverse().forEach(function(r){
-    var drawn=!!(r.drawNums||Number(r.win)>0), hit=Number(r.win)>0;
+    var drawn=!!(r.drawNums||Number(r.win)>0), hit=Number(r.win)>Number(r.cost);
     var div=document.createElement('div'); div.className='item';
     div.innerHTML=
-      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!hit?'miss':'')+'">'+(!drawn?'待开奖':(hit?'中 '+r.win+' 元':'未中'))+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(r.date)+' '+esc(r.type)+' '+esc(r.issue)+'</span><span class="tag '+(drawn&&!hit?'miss':'')+'">'+(!drawn?'待开奖':(Number(r.win)>0?'中 '+r.win+' 元':'未中'))+'</span></div>'+
       '<div style="margin:5px 0;color:#cfe4da">我买：'+esc(r.myNums)+'</div>'+
       (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
       (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
@@ -658,11 +691,12 @@ function imp(){
   if(!t) return;
   try{
     var arr=JSON.parse(t);
-    if(Array.isArray(arr)){records=arr;save();render();document.getElementById('bmsg').textContent='导入成功';}
+    if(Array.isArray(arr)){records=arr;migrateRecords();save();render();document.getElementById('bmsg').textContent='导入成功';}
     else alert('格式不对');
   }catch(e){alert('解析失败');}
 }
 
+migrateRecords();
 render();
 </script>
 </body>
