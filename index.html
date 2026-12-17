@@ -8,44 +8,44 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f97316'/%3E%3Ctext x='50' y='69' font-size='54' text-anchor='middle' fill='%23ffffff' font-family='PingFang SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif;font-size:17px;text-align:center}
+html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif;font-size:16px;text-align:left}
 body{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px 70px}
 h1{font-size:25px;color:#5eead4;margin:0 0 10px;text-align:center;letter-spacing:1px}
-.today-card{background:linear-gradient(135deg,#13201a,#192c22);border:1px solid #2a4a3a;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.today-card{background:linear-gradient(135deg,#13201a,#192c22);border:1px solid #2a4a3a;border-radius:14px;padding:12px 14px;margin-bottom:12px;text-align:center}
 .today-date{font-size:16px;font-weight:700;color:#fde68a;margin-bottom:4px}
 .today-draws{font-size:16px;font-weight:600;color:#6ee7b7;line-height:1.5}
-.card{background:#13201a;border:1px solid #22352c;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center}
-.big{font-size:30px;font-weight:800;margin:6px 0}
+.card{background:#13201a;border:1px solid #22352c;border-radius:14px;padding:15px;margin-bottom:14px;text-align:left}
+.big{font-size:28px;font-weight:800;margin:5px 0}
 .pos{color:#4ade80}.neg{color:#f87171}
-label{display:block;font-size:15px;color:#9cb5a9;margin:12px 0 5px;text-align:center}
-input,select{width:100%;background:#0b1410;border:1px solid #2a4136;color:#fff;border-radius:10px;padding:12px;font-size:17px;outline:none;text-align:center}
-select{text-align-last:center}
+label{display:block;font-size:14px;color:#9cb5a9;margin:11px 0 5px;text-align:left}
+input,select{width:100%;background:#0b1410;border:1px solid #2a4136;color:#fff;border-radius:10px;padding:11px;font-size:16px;outline:none;text-align:left}
 input:focus,select:focus{border-color:#34d399}
-button{width:100%;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:13px;font-size:17px;font-weight:600;margin-top:10px;text-align:center}
+button{width:100%;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;margin-top:10px;text-align:center}
 button:active{opacity:.8}
-.btn2{background:#233a2f;color:#cde7dc;font-size:16px}
-.item{border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid #263a30;border-left-width:5px;background:#13201a;font-size:15px;text-align:center}
+.btn2{background:#233a2f;color:#cde7dc;font-size:15px}
+.toggle-all-btn{width:auto;margin:0;padding:6px 12px;font-size:13px;background:#233a2f;color:#5eead4;border:1px solid #2a4a3a;border-radius:16px;font-weight:600;flex-shrink:0}
+.item{border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid #263a30;border-left-width:5px;background:#13201a;font-size:14px;text-align:left}
 .item.t-ssq{border-left-color:#ef4444;background:linear-gradient(90deg,#2a1518,#13201a 65%)}
 .item.t-dlt{border-left-color:#06b6d4;background:linear-gradient(90deg,#10242a,#13201a 65%)}
 .item.t-kl8{border-left-color:#8b5cf6;background:linear-gradient(90deg,#1c172a,#13201a 65%)}
 .item.t-qxc{border-left-color:#f59e0b;background:linear-gradient(90deg,#282012,#13201a 65%)}
 .item.t-qlc{border-left-color:#22c55e;background:linear-gradient(90deg,#12261a,#13201a 65%)}
 .item.t-other{border-left-color:#64748b;background:#13201a}
-.item-head{display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;user-select:none;flex-wrap:wrap}
-.tag{font-size:13px;padding:3px 10px;border-radius:14px;background:#1f3d2e;color:#6ee7b7;white-space:nowrap}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 9px;border-radius:12px;background:#1f3d2e;color:#6ee7b7;white-space:nowrap}
 .miss{background:#3b2626;color:#fca5a5}
 .wait-tag{background:#3a3218;color:#fde68a}
 .item-body{margin-top:10px;padding-top:10px;border-top:1px dashed #284035}
-.del,.fix{width:auto;background:none;color:#f87171;padding:6px 12px;margin:8px 6px 0;font-size:15px;font-weight:500;border:1px solid #3b2626;border-radius:8px}
+.del,.fix{width:auto;background:none;color:#f87171;padding:5px 10px;margin:8px 8px 0 0;font-size:13px;font-weight:500;border:1px solid #3b2626;border-radius:8px}
 .fix{color:#5eead4;border-color:#244a3c}
-.hint{font-size:14px;color:#86efac;margin-top:8px;line-height:1.6;text-align:center}
-.small{font-size:15px;color:#9cb5a9;line-height:1.8;text-align:center}
-.predict-nums{font-size:19px;font-weight:700;color:#fbbf24;letter-spacing:1px;margin:10px 0;line-height:1.6;word-break:break-all;text-align:center}
-.pred-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #1f3128;font-size:15px;text-align:left}
+.hint{font-size:13px;color:#86efac;margin-top:7px;line-height:1.5;text-align:left}
+.small{font-size:14px;color:#9cb5a9;line-height:1.7;text-align:left}
+.predict-nums{font-size:18px;font-weight:700;color:#fbbf24;letter-spacing:1px;margin:9px 0;line-height:1.6;word-break:break-all;text-align:left}
+.pred-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #1f3128;font-size:14px;text-align:left}
 .pred-item:last-child{border-bottom:0}
-.pred-text{color:#fde68a;word-break:break-all;line-height:1.5;font-size:16px}
-.pred-sub{font-size:13px;color:#7c8f86;margin-top:3px}
-.muted{color:#9cb5a9;font-size:14px}
+.pred-text{color:#fde68a;word-break:break-all;line-height:1.5;font-size:15px}
+.pred-sub{font-size:12px;color:#7c8f86;margin-top:3px}
+.muted{color:#9cb5a9;font-size:13px}
 </style>
 </head>
 <body>
@@ -64,7 +64,7 @@ button:active{opacity:.8}
 </div>
 
 <div class="card">
-  <div style="font-weight:600;color:#a7f3d0;font-size:18px;margin-bottom:8px">🔮 下期号码参考（历史加权生成）</div>
+  <div style="font-weight:600;color:#a7f3d0;font-size:17px;margin-bottom:8px">🔮 下期号码参考（历史加权生成）</div>
   <label>选择彩种</label>
   <select id="predType">
     <option value="ssq">双色球</option>
@@ -76,7 +76,7 @@ button:active{opacity:.8}
   <div class="predict-nums" id="predResult"></div>
   <div class="hint" id="predHint">根据近30～50期开奖结果加权生成，仅作娱乐参考。</div>
 
-  <div style="font-weight:600;color:#a7f3d0;font-size:17px;margin-top:16px;margin-bottom:6px">📝 生成记录</div>
+  <div style="font-weight:600;color:#a7f3d0;font-size:16px;margin-top:16px;margin-bottom:6px">📝 生成记录</div>
   <div id="predHistoryList"><div class="small">还没有生成记录</div></div>
 </div>
 
@@ -104,7 +104,10 @@ button:active{opacity:.8}
 </div>
 
 <div class="card">
-  <div style="font-weight:600;color:#a7f3d0;font-size:18px;margin-bottom:8px">明细记录（点击展开/收起）</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+    <div style="font-weight:600;color:#a7f3d0;font-size:17px">明细记录</div>
+    <button id="toggleAllBtn" class="toggle-all-btn" onclick="toggleAllItems()">全部折叠</button>
+  </div>
   <div id="list"></div>
 </div>
 
@@ -125,15 +128,15 @@ var DEFAULT_RECORDS = [
   {"id":1797419609703,"type":"七星彩","date":"2026-12-16","issue":"26145","myNums":"8 9 0 5 9 3 + 5","drawNums":"","cost":2,"win":0,"detail":"","drawDate":"2026-12-18"},
   {"id":1797432050014,"type":"大乐透","date":"2026-12-16","drawDate":"2026-12-16","issue":"26144","myNums":"01 04 26 28 32 + 04 08","drawNums":"11 23 24 26 31 + 06 12","cost":3,"win":0,"detail":"前区中1个，后区中0个；未中奖"}
 ];
-var DEFAULT_PRED_HISTORY = [];
 
-var KEY='lotto_tool_v19', records=[];
-var PRED_KEY='lotto_pred_history_v19';
+var KEY='lotto_tool_v22', records=[];
+var PRED_KEY='lotto_pred_history_v22';
 var predHistory=[];
 var expandedIds={};
+var listCollapsed=false;
 
 try{
-  var saved=localStorage.getItem(KEY);
+  var saved=localStorage.getItem(KEY) || localStorage.getItem('lotto_tool_v21') || localStorage.getItem('lotto_tool_v20') || localStorage.getItem('lotto_tool_v19');
   if(saved){
     records=JSON.parse(saved);
   }else{
@@ -145,12 +148,10 @@ try{
 }
 
 try{
-  var savedPred=localStorage.getItem(PRED_KEY);
+  var savedPred=localStorage.getItem(PRED_KEY) || localStorage.getItem('lotto_pred_history_v21') || localStorage.getItem('lotto_pred_history_v20') || localStorage.getItem('lotto_pred_history_v19') || localStorage.getItem('lotto_pred_history_v1');
   if(savedPred){
     predHistory=JSON.parse(savedPred);
     if(!Array.isArray(predHistory)) predHistory=[];
-  }else{
-    predHistory=DEFAULT_PRED_HISTORY.slice();
   }
 }catch(e){
   predHistory=[];
@@ -727,6 +728,13 @@ function toggleItem(id){
   render();
 }
 
+// 总开关：全部折叠=隐藏下面所有明细；全部展开=显示明细卡片
+function toggleAllItems(){
+  if(!records.length) return;
+  listCollapsed = !listCollapsed;
+  render();
+}
+
 function migrateRecords(){
   var changed=false;
   records.forEach(function(r){
@@ -777,8 +785,20 @@ function render(){
   });
   document.getElementById('typeStat').textContent=ts;
 
-  var list=document.getElementById('list'); list.innerHTML='';
+  var btn=document.getElementById('toggleAllBtn');
+  if(btn){
+    btn.textContent = listCollapsed ? '全部展开' : '全部折叠';
+  }
+
+  var list=document.getElementById('list');
+  if(listCollapsed){
+    list.style.display='none';
+    return;
+  }
+  list.style.display='block';
+  list.innerHTML='';
   if(!records.length) list.innerHTML='<div class="small">还没有记录</div>';
+
   records.slice().reverse().forEach(function(r){
     var drawn=!!(r.drawNums||Number(r.win)>0);
     var profit=Number(r.win)>Number(r.cost);
@@ -795,7 +815,7 @@ function render(){
       (isOpen ? (
         '<div class="item-body">'+
           '<div class="small">购买日期：'+esc(r.date||'—')+' ｜ 开奖日期：'+esc(r.drawDate||'—')+'</div>'+
-          '<div style="margin:6px 0;color:#e5f0ea;font-size:16px">我买：'+esc(r.myNums)+'</div>'+
+          '<div style="margin:6px 0;color:#e5f0ea;font-size:15px">我买：'+esc(r.myNums)+'</div>'+
           (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
           (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
           '<div class="small">投入 '+r.cost+'元 ｜ 奖金 '+r.win+'元</div>'+
