@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f3d32">
+<meta name="theme-color" content="#d71920">
 <title>彩票记录本</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f3d32'/%3E%3Cstop offset='100%25' stop-color='%23071a16'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23bg)'/%3E%3Crect x='6' y='6' width='88' height='88' rx='18' fill='none' stroke='%23f59e0b' stroke-opacity='.45' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%2334d399' stroke-opacity='.22' stroke-width='2'/%3E%3Ctext x='50' y='67' font-size='48' font-weight='800' text-anchor='middle' fill='url(%23gold)' font-family='PingFang SC,Hiragino Sans GB,Heiti SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f3d32'/%3E%3Cstop offset='100%25' stop-color='%23071a16'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23bg)'/%3E%3Crect x='6' y='6' width='88' height='88' rx='18' fill='none' stroke='%23f59e0b' stroke-opacity='.45' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%2334d399' stroke-opacity='.22' stroke-width='2'/%3E%3Ctext x='50' y='67' font-size='48' font-weight='800' text-anchor='middle' fill='url(%23gold)' font-family='PingFang SC,Hiragino Sans GB,Heiti SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23d71920'/%3E%3Ctext x='50' y='71' font-size='82' font-weight='900' text-anchor='middle' fill='%23ffd700' stroke='%23ffd700' stroke-width='2' paint-order='stroke fill' font-family='PingFang SC,Heiti SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23d71920'/%3E%3Ctext x='50' y='71' font-size='82' font-weight='900' text-anchor='middle' fill='%23ffd700' stroke='%23ffd700' stroke-width='2' paint-order='stroke fill' font-family='PingFang SC,Heiti SC,sans-serif'%3E彩%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#0b120f;color:#e5f0ea;font-family:-apple-system,"PingFang SC",sans-serif;font-size:16px;text-align:left}
@@ -119,6 +119,30 @@ button:active{opacity:.8}
 </div>
 
 <script>
+// 动态生成 180x180 红底金字 PNG 作为桌面图标，避免 iOS 显示问号/发棕
+(function(){
+  try{
+    var c=document.createElement('canvas'); c.width=180; c.height=180;
+    var x=c.getContext('2d');
+    x.fillStyle='#d71920';
+    x.fillRect(0,0,180,180);
+    var g=x.createLinearGradient(0,28,0,152);
+    g.addColorStop(0,'#fff3b0');
+    g.addColorStop(0.45,'#ffd700');
+    g.addColorStop(1,'#f0a500');
+    x.font='900 126px "PingFang SC","Hiragino Sans GB","Heiti SC",sans-serif';
+    x.textAlign='center'; x.textBaseline='middle';
+    x.strokeStyle='#9e0b12'; x.lineWidth=4;
+    x.strokeText('彩',90,96);
+    x.fillStyle=g;
+    x.fillText('彩',90,96);
+    var url=c.toDataURL('image/png');
+    var link=document.querySelector('link[rel="apple-touch-icon"]');
+    if(!link){ link=document.createElement('link'); link.rel='apple-touch-icon'; document.head.appendChild(link); }
+    link.href=url;
+  }catch(e){}
+})();
+
 var DEFAULT_RECORDS = [
   {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"10 13 27 30 31 32 + 08","cost":10,"win":0,"detail":"红中1个，蓝未中；未中奖","drawDate":"2026-12-15"},
   {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"9 4 4 3 5 3 + 13","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖","drawDate":"2026-12-15"},
@@ -134,14 +158,15 @@ var DEFAULT_PRED_HISTORY = [
   {"id":1797521348660,"type":"双色球","nums":"02 06 21 27 30 33 03","time":"2026/12/17 23:29:07","note":"纯随机(历史获取失败)"}
 ];
 
-var KEY='lotto_tool_v24', records=[];
-var PRED_KEY='lotto_pred_history_v24';
+var KEY='lotto_tool_v25', records=[];
+var PRED_KEY='lotto_pred_history_v25';
 var predHistory=[];
 var expandedIds={};
 var listCollapsed=false;
 
 try{
   var saved=localStorage.getItem(KEY) ||
+    localStorage.getItem('lotto_tool_v24') ||
     localStorage.getItem('lotto_tool_v23') ||
     localStorage.getItem('lotto_tool_v22') ||
     localStorage.getItem('lotto_tool_v21') ||
@@ -159,6 +184,7 @@ try{
 
 try{
   var savedPred=localStorage.getItem(PRED_KEY) ||
+    localStorage.getItem('lotto_pred_history_v24') ||
     localStorage.getItem('lotto_pred_history_v23') ||
     localStorage.getItem('lotto_pred_history_v22') ||
     localStorage.getItem('lotto_pred_history_v21') ||
