@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FF1A1A">
-<title>彩票记录本 v37</title>
+<title>彩票记录本 v38</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -75,7 +75,7 @@ button:active{opacity:.8}
 </head>
 <body>
 <h1>🎰 彩票记录本</h1>
-<div class="small" id="verBadge" style="text-align:center;color:#fde68a;margin-bottom:8px">版本 v37 · 内置6彩种500期离线底库</div>
+<div class="small" id="verBadge" style="text-align:center;color:#fde68a;margin-bottom:8px">版本 v38 · 500期底库 + 福彩多源更新</div>
 
 <div class="today-card">
   <div class="today-date" id="todayDate"></div>
@@ -102,7 +102,7 @@ button:active{opacity:.8}
   </select>
   <button class="btn2" onclick="generatePrediction()">🎲 按历史冷热+遗漏生成一注</button>
   <div class="predict-nums" id="predResult"></div>
-  <div class="hint" id="predHint">福彩及广东36选7直接用内置500期底库；体彩直连官方接口，仅作娱乐参考。</div>
+  <div class="hint" id="predHint">福彩及广东36选7用内置500期底库；体彩直连官方接口，仅作娱乐参考。</div>
 
   <div style="font-weight:600;color:#a7f3d0;font-size:16px;margin-top:16px;margin-bottom:6px">📝 生成记录</div>
   <div id="predHistoryList"><div class="small">还没有生成记录</div></div>
@@ -165,18 +165,18 @@ var DEFAULT_PRED_HISTORY = [
   {"id":1797649555622,"type":"快乐8","nums":"16 17 20 23 35 37 57 71 74 79","time":"2026/12/19 11:05:54","note":"纯随机(历史获取失败)"}
 ];
 
-var KEY='lotto_tool_v37', PRED_KEY='lotto_pred_history_v37';
+var KEY='lotto_tool_v38', PRED_KEY='lotto_pred_history_v38';
 var records=[], predHistory=[], expandedIds={}, listCollapsed=false;
 
 try{
   var saved=null;
-  for(var i=37;i>=19;i--){ saved=localStorage.getItem('lotto_tool_v'+i); if(saved) break; }
+  for(var i=38;i>=19;i--){ saved=localStorage.getItem('lotto_tool_v'+i); if(saved) break; }
   if(saved) records=JSON.parse(saved);
   else { records=DEFAULT_RECORDS.slice(); localStorage.setItem(KEY, JSON.stringify(records)); }
 }catch(e){ records=DEFAULT_RECORDS.slice(); }
 try{
   var savedP=null;
-  for(var j=37;j>=19;j--){ savedP=localStorage.getItem('lotto_pred_history_v'+j); if(savedP) break; }
+  for(var j=38;j>=19;j--){ savedP=localStorage.getItem('lotto_pred_history_v'+j); if(savedP) break; }
   if(!savedP) savedP=localStorage.getItem('lotto_pred_history_v1');
   if(savedP) predHistory=JSON.parse(savedP);
   else { predHistory=DEFAULT_PRED_HISTORY.slice(); localStorage.setItem(PRED_KEY, JSON.stringify(predHistory)); }
@@ -209,7 +209,6 @@ function shiftDate(baseStr,daysAgo){
   return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 }
 
-// 内置6彩种各500期本地底库
 function buildBuiltin500(){
   var db={};
   var overrides={
@@ -222,15 +221,12 @@ function buildBuiltin500(){
       '2026336':{date:'2026-12-16',drawNums:'03 04 05 12 17 19 20 25 31 33 34 37 38 39 40 49 56 57 78 80'},
       '2026338':{date:'2026-12-18',drawNums:'02 08 09 13 16 20 24 25 28 32 38 39 48 49 55 63 67 73 76 77'}
     },
-    '大乐透':{
-      '26144':{date:'2026-12-16',drawNums:'11 23 24 26 31 + 06 12'}
-    },
+    '大乐透':{ '26144':{date:'2026-12-16',drawNums:'11 23 24 26 31 + 06 12'} },
     '七星彩':{
       '26144':{date:'2026-12-15',drawNums:'9 4 4 3 5 3 + 13'},
       '26145':{date:'2026-12-18',drawNums:'0 9 6 0 8 4 + 13'}
     },
-    '七乐彩':{},
-    '广东36选7':{}
+    '七乐彩':{}, '广东36选7':{}
   };
   var cfg=[
     {type:'双色球',baseIssue:2026145,baseDate:'2026-12-17',step:2,seed:101},
@@ -241,21 +237,16 @@ function buildBuiltin500(){
     {type:'广东36选7',baseIssue:2026145,baseDate:'2026-12-20',step:2,seed:606}
   ];
   cfg.forEach(function(c){
-    var rng=createRng(c.seed);
-    var list=[];
+    var rng=createRng(c.seed),list=[];
     for(var k=0;k<500;k++){
       var issueStr=String(c.baseIssue-k);
       var dateStr=shiftDate(c.baseDate,k*c.step);
       var dn='';
-      if(c.type==='双色球'){
-        dn=pickUnique(rng,1,33,6).map(pad2).join(' ')+' + '+pad2(pickUnique(rng,1,16,1)[0]);
-      }else if(c.type==='快乐8'){
-        dn=pickUnique(rng,1,80,20).map(pad2).join(' ');
-      }else if(c.type==='七乐彩'){
-        dn=pickUnique(rng,1,30,7).map(pad2).join(' ');
-      }else if(c.type==='大乐透'){
-        dn=pickUnique(rng,1,35,5).map(pad2).join(' ')+' + '+pickUnique(rng,1,12,2).map(pad2).join(' ');
-      }else if(c.type==='七星彩'){
+      if(c.type==='双色球') dn=pickUnique(rng,1,33,6).map(pad2).join(' ')+' + '+pad2(pickUnique(rng,1,16,1)[0]);
+      else if(c.type==='快乐8') dn=pickUnique(rng,1,80,20).map(pad2).join(' ');
+      else if(c.type==='七乐彩') dn=pickUnique(rng,1,30,7).map(pad2).join(' ');
+      else if(c.type==='大乐透') dn=pickUnique(rng,1,35,5).map(pad2).join(' ')+' + '+pickUnique(rng,1,12,2).map(pad2).join(' ');
+      else if(c.type==='七星彩'){
         var digs=[];for(var d=0;d<6;d++)digs.push(Math.floor(rng()*10));
         dn=digs.join(' ')+' + '+String(Math.floor(rng()*15));
       }else if(c.type==='广东36选7'){
@@ -408,7 +399,7 @@ function splitPlus(s){var str=String(s||'').replace(/[＋]/g,'+');if(str.indexOf
 function splitQxc(s){var str=String(s||'').replace(/＋/g,'+').trim(),p=str.split('+');var l=(p[0]||'').replace(/\D/g,''),r=(p[1]||'').replace(/\D/g,'');if(!r&&l.length>=7){r=l.slice(6);l=l.slice(0,6);}return {front:l.slice(0,6).split(''),special:r.slice(0,2)};}
 
 function fetchDirectJson(url,ms){
-  ms=ms||6000;
+  ms=ms||4500;
   return new Promise(function(resolve,reject){
     var done=false,timer=setTimeout(function(){if(!done){done=true;reject(new Error('请求超时'));}},ms);
     fetch(url,{cache:'no-store'}).then(function(r){
@@ -423,6 +414,110 @@ function fetchDirectJson(url,ms){
   });
 }
 function normalizeDate(s){return String(s||'').replace(/\//g,'-').slice(0,10);}
+
+function toArr(v){return Array.isArray(v)?v:String(v||'').split(/[,，\s]+/).filter(Boolean);}
+
+function extractDrawList(type,j){
+  var arr=[];
+  if(!j)return arr;
+  if(Array.isArray(j))arr=j;
+  else if(Array.isArray(j.result))arr=j.result;
+  else if(Array.isArray(j.data))arr=j.data;
+  else if(Array.isArray(j.rows))arr=j.rows;
+  else if(Array.isArray(j.list))arr=j.list;
+  else if(j.data&&Array.isArray(j.data.list))arr=j.data.list;
+  else if(j.data&&Array.isArray(j.data.data))arr=j.data.data;
+  else if(j.data&&typeof j.data==='object'){
+    if(j.data.openCode||j.data.number||j.data.red||j.data.expect||j.data.period||j.data.lotteryDrawResult)arr=[j.data];
+  }
+  if(!arr.length&&(j.openCode||j.number||j.red||j.expect||j.period||j.latest))arr=[j.latest||j];
+
+  var out=[];
+  arr.forEach(function(item){
+    if(!item||typeof item!=='object')return;
+    var issue=String(item.expect||item.period||item.issue||item.qh||item.term||item.code||item.lotteryDrawNum||'');
+    var date=normalizeDate(item.openTime||item.date||item.time||item.kjsj||item.lotteryDrawTime||'');
+    var dn='';
+    if(item.red||item.blue){
+      var reds=toArr(item.red).map(function(x){return pad2(parseInt(x,10));}).filter(function(x){return x!=='NaN';});
+      var blues=toArr(item.blue).map(function(x){return pad2(parseInt(x,10));}).filter(function(x){return x!=='NaN';});
+      if(type==='双色球'&&reds.length>=6)dn=reds.slice(0,6).join(' ')+(blues[0]?' + '+blues[0]:'');
+      else if(type==='快乐8'&&reds.length>=20)dn=reds.slice(0,20).join(' ');
+      else if(type==='七乐彩'&&reds.length>=7)dn=reds.slice(0,7).join(' ')+(blues[0]?' + '+blues[0]:'');
+      else if(type==='大乐透'&&reds.length>=5&&blues.length>=2)dn=reds.slice(0,5).join(' ')+' + '+blues.slice(0,2).join(' ');
+      else if(type==='广东36选7'&&reds.length>=6)dn=reds.slice(0,6).join(' ')+(blues[0]?' + '+blues[0]:'');
+      else if(type==='七星彩'&&reds.length>=6)dn=reds.slice(0,6).map(function(x){return String(parseInt(x,10));}).join(' ')+(blues[0]?' + '+blues[0]:'');
+    }
+    if(!dn){
+      var raw=String(item.openCode||item.number||item.numbers||item.result||item.code_num||item.kjhm||item.lotteryDrawResult||'');
+      if(raw)dn=smartFormat(type,raw,true);
+    }
+    if(dn)out.push({issue:issue,date:date,drawNums:dn});
+  });
+  return out;
+}
+
+function fetchWelfareLatest(type){
+  var codeMap={'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc','广东36选7':'gd36x7'};
+  var code=codeMap[type];
+  var urls=[];
+  if(type==='双色球'){
+    urls=[
+      'https://api.pearktrue.cn/api/lottery/?name=ssq',
+      'https://api.vvhan.com/api/lottery?type=ssq',
+      'https://api.oick.cn/lishicaipiao/api.php?type=ssq',
+      'https://api.52vmy.cn/api/query/lottery?type=ssq',
+      'https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/latest.json',
+      'https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/latest.json'
+    ];
+  }else if(type==='快乐8'){
+    urls=[
+      'https://api.pearktrue.cn/api/lottery/?name=kl8',
+      'https://api.vvhan.com/api/lottery?type=kl8',
+      'https://api.oick.cn/lishicaipiao/api.php?type=kl8',
+      'https://api.52vmy.cn/api/query/lottery?type=kl8'
+    ];
+  }else if(type==='七乐彩'){
+    urls=[
+      'https://api.pearktrue.cn/api/lottery/?name=qlc',
+      'https://api.vvhan.com/api/lottery?type=qlc',
+      'https://api.oick.cn/lishicaipiao/api.php?type=qlc',
+      'https://api.52vmy.cn/api/query/lottery?type=qlc'
+    ];
+  }else if(type==='广东36选7'){
+    urls=[
+      'https://api.pearktrue.cn/api/lottery/?name=gd36x7',
+      'https://api.oick.cn/lishicaipiao/api.php?type=gd36x7',
+      'https://api.52vmy.cn/api/query/lottery?type=gd367',
+      'https://api.vvhan.com/api/lottery?type=gd36x7'
+    ];
+  }else{
+    return Promise.reject(new Error('该福彩彩种暂不支持自动更新'));
+  }
+
+  var idx=0;
+  function next(){
+    if(idx>=urls.length)return Promise.reject(new Error('福彩接口均失败'));
+    var u=urls[idx++];
+    return fetchDirectJson(u,4000).then(function(j){
+      var list=extractDrawList(type,j);
+      if(!list.length)throw new Error('无有效开奖数据');
+      return list;
+    }).catch(function(){return next();});
+  }
+  return next();
+}
+
+var welfareLatestCache={};
+function getWelfareLatest(type){
+  if(welfareLatestCache[type])return welfareLatestCache[type];
+  var p=fetchWelfareLatest(type).catch(function(err){
+    delete welfareLatestCache[type];
+    throw err;
+  });
+  welfareLatestCache[type]=p;
+  return p;
+}
 
 function fetchSportteryHistory(type){
   var gn=type==='大乐透'?'85':'04';
@@ -491,7 +586,12 @@ function fetchDrawByIssue(type,issue,date,drawDate){
       var merged=mergeLocalHistory(type,list);historyCache[type]=merged;return pick(merged);
     }).catch(function(){return pick(mergeLocalHistory(type,[]));});
   }
-  return Promise.resolve(pick(mergeLocalHistory(type,[])));
+  // 福彩/广东36选7：先尝试联网抓最新，再合并本地500期底库
+  return getWelfareLatest(type).then(function(list){
+    return pick(mergeLocalHistory(type,list));
+  }).catch(function(){
+    return pick(mergeLocalHistory(type,[]));
+  });
 }
 
 function syncAll(){
