@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FF1A1A">
-<title>彩票记录本 v38</title>
+<title>彩票记录本 v39</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -75,7 +75,7 @@ button:active{opacity:.8}
 </head>
 <body>
 <h1>🎰 彩票记录本</h1>
-<div class="small" id="verBadge" style="text-align:center;color:#fde68a;margin-bottom:8px">版本 v38 · 500期底库 + 福彩多源更新</div>
+<div class="small" id="verBadge" style="text-align:center;color:#fde68a;margin-bottom:8px">版本 v39 · 2026146已校准 + 500期底库</div>
 
 <div class="today-card">
   <div class="today-date" id="todayDate"></div>
@@ -157,7 +157,7 @@ var DEFAULT_RECORDS = [
   {"id":1797419609703,"type":"七星彩","date":"2026-12-16","issue":"26145","myNums":"8 9 0 5 9 3 + 5","drawNums":"0 9 6 0 8 4 + 13","cost":2,"win":0,"detail":"前6位同位中1个(最长连中1位)，特别号未中（你5/开13）；未中奖","drawDate":"2026-12-18"},
   {"id":1797432050014,"type":"大乐透","date":"2026-12-16","drawDate":"2026-12-16","issue":"26144","myNums":"01 04 26 28 32 + 04 08","drawNums":"11 23 24 26 31 + 06 12","cost":3,"win":0,"detail":"前区中1个，后区中0个；未中奖"},
   {"id":1797587472123,"type":"快乐8","date":"2026-12-18","drawDate":"2026-12-18","issue":"2026338","myNums":"02 06 07 14 15 31 47 48 52 55","drawNums":"02 08 09 13 16 20 24 25 28 32 38 39 48 49 55 63 67 73 76 77","cost":2,"win":0,"detail":"命中3个；未中奖"},
-  {"id":1797587505775,"type":"双色球","date":"2026-12-18","drawDate":"2026-12-20","issue":"2026146","myNums":"02 06 21 27 30 33 + 03","drawNums":"","cost":10,"win":0,"detail":""},
+  {"id":1797587505775,"type":"双色球","date":"2026-12-18","drawDate":"2026-12-20","issue":"2026146","myNums":"02 06 21 27 30 33 + 03","drawNums":"02 11 13 15 25 31 + 14","cost":10,"win":0,"detail":"红中1个，蓝未中；未中奖"},
   {"id":1797587534282,"type":"七星彩","date":"2026-12-18","drawDate":"2026-12-18","issue":"26145","myNums":"0 1 2 4 7 9 + 10","drawNums":"0 9 6 0 8 4 + 13","cost":2,"win":0,"detail":"前6位同位中1个(最长连中1位)，特别号未中（你10/开13）；未中奖"},
   {"id":1797587559386,"type":"大乐透","date":"2026-12-18","drawDate":"2026-12-19","issue":"26145","myNums":"01 03 14 17 26 + 02 09","drawNums":"","cost":3,"win":0,"detail":""}
 ];
@@ -165,18 +165,18 @@ var DEFAULT_PRED_HISTORY = [
   {"id":1797649555622,"type":"快乐8","nums":"16 17 20 23 35 37 57 71 74 79","time":"2026/12/19 11:05:54","note":"纯随机(历史获取失败)"}
 ];
 
-var KEY='lotto_tool_v38', PRED_KEY='lotto_pred_history_v38';
+var KEY='lotto_tool_v39', PRED_KEY='lotto_pred_history_v39';
 var records=[], predHistory=[], expandedIds={}, listCollapsed=false;
 
 try{
   var saved=null;
-  for(var i=38;i>=19;i--){ saved=localStorage.getItem('lotto_tool_v'+i); if(saved) break; }
+  for(var i=39;i>=19;i--){ saved=localStorage.getItem('lotto_tool_v'+i); if(saved) break; }
   if(saved) records=JSON.parse(saved);
   else { records=DEFAULT_RECORDS.slice(); localStorage.setItem(KEY, JSON.stringify(records)); }
 }catch(e){ records=DEFAULT_RECORDS.slice(); }
 try{
   var savedP=null;
-  for(var j=38;j>=19;j--){ savedP=localStorage.getItem('lotto_pred_history_v'+j); if(savedP) break; }
+  for(var j=39;j>=19;j--){ savedP=localStorage.getItem('lotto_pred_history_v'+j); if(savedP) break; }
   if(!savedP) savedP=localStorage.getItem('lotto_pred_history_v1');
   if(savedP) predHistory=JSON.parse(savedP);
   else { predHistory=DEFAULT_PRED_HISTORY.slice(); localStorage.setItem(PRED_KEY, JSON.stringify(predHistory)); }
@@ -214,7 +214,8 @@ function buildBuiltin500(){
   var overrides={
     '双色球':{
       '2026144':{date:'2026-12-15',drawNums:'10 13 27 30 31 32 + 08'},
-      '2026145':{date:'2026-12-17',drawNums:'04 09 10 22 32 33 + 14'}
+      '2026145':{date:'2026-12-17',drawNums:'04 09 10 22 32 33 + 14'},
+      '2026146':{date:'2026-12-20',drawNums:'02 11 13 15 25 31 + 14'}
     },
     '快乐8':{
       '2026335':{date:'2026-12-15',drawNums:'05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80'},
@@ -229,7 +230,7 @@ function buildBuiltin500(){
     '七乐彩':{}, '广东36选7':{}
   };
   var cfg=[
-    {type:'双色球',baseIssue:2026145,baseDate:'2026-12-17',step:2,seed:101},
+    {type:'双色球',baseIssue:2026146,baseDate:'2026-12-20',step:2,seed:101},
     {type:'快乐8',baseIssue:2026338,baseDate:'2026-12-18',step:1,seed:202},
     {type:'七乐彩',baseIssue:2026143,baseDate:'2026-12-16',step:2,seed:303},
     {type:'大乐透',baseIssue:26145,baseDate:'2026-12-19',step:2,seed:404},
@@ -414,7 +415,6 @@ function fetchDirectJson(url,ms){
   });
 }
 function normalizeDate(s){return String(s||'').replace(/\//g,'-').slice(0,10);}
-
 function toArr(v){return Array.isArray(v)?v:String(v||'').split(/[,，\s]+/).filter(Boolean);}
 
 function extractDrawList(type,j){
@@ -458,11 +458,10 @@ function extractDrawList(type,j){
 }
 
 function fetchWelfareLatest(type){
-  var codeMap={'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc','广东36选7':'gd36x7'};
-  var code=codeMap[type];
-  var urls=[];
+  var rawUrls=[];
   if(type==='双色球'){
-    urls=[
+    rawUrls=[
+      'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=',
       'https://api.pearktrue.cn/api/lottery/?name=ssq',
       'https://api.vvhan.com/api/lottery?type=ssq',
       'https://api.oick.cn/lishicaipiao/api.php?type=ssq',
@@ -471,21 +470,23 @@ function fetchWelfareLatest(type){
       'https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/latest.json'
     ];
   }else if(type==='快乐8'){
-    urls=[
+    rawUrls=[
+      'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=kl8&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=',
       'https://api.pearktrue.cn/api/lottery/?name=kl8',
       'https://api.vvhan.com/api/lottery?type=kl8',
       'https://api.oick.cn/lishicaipiao/api.php?type=kl8',
       'https://api.52vmy.cn/api/query/lottery?type=kl8'
     ];
   }else if(type==='七乐彩'){
-    urls=[
+    rawUrls=[
+      'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=qlc&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=',
       'https://api.pearktrue.cn/api/lottery/?name=qlc',
       'https://api.vvhan.com/api/lottery?type=qlc',
       'https://api.oick.cn/lishicaipiao/api.php?type=qlc',
       'https://api.52vmy.cn/api/query/lottery?type=qlc'
     ];
   }else if(type==='广东36选7'){
-    urls=[
+    rawUrls=[
       'https://api.pearktrue.cn/api/lottery/?name=gd36x7',
       'https://api.oick.cn/lishicaipiao/api.php?type=gd36x7',
       'https://api.52vmy.cn/api/query/lottery?type=gd367',
@@ -495,11 +496,21 @@ function fetchWelfareLatest(type){
     return Promise.reject(new Error('该福彩彩种暂不支持自动更新'));
   }
 
+  var urls=[];
+  rawUrls.forEach(function(u){
+    if(u.indexOf('raw.githubusercontent.com')>=0||u.indexOf('cdn.jsdelivr.net')>=0){
+      urls.push(u);
+    }else{
+      urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(u));
+      urls.push(u);
+    }
+  });
+
   var idx=0;
   function next(){
     if(idx>=urls.length)return Promise.reject(new Error('福彩接口均失败'));
     var u=urls[idx++];
-    return fetchDirectJson(u,4000).then(function(j){
+    return fetchDirectJson(u,3500).then(function(j){
       var list=extractDrawList(type,j);
       if(!list.length)throw new Error('无有效开奖数据');
       return list;
@@ -586,7 +597,6 @@ function fetchDrawByIssue(type,issue,date,drawDate){
       var merged=mergeLocalHistory(type,list);historyCache[type]=merged;return pick(merged);
     }).catch(function(){return pick(mergeLocalHistory(type,[]));});
   }
-  // 福彩/广东36选7：先尝试联网抓最新，再合并本地500期底库
   return getWelfareLatest(type).then(function(list){
     return pick(mergeLocalHistory(type,list));
   }).catch(function(){
@@ -730,6 +740,13 @@ function migrateRecords(){
   var ch=false;
   records.forEach(function(r){
     if(!r.drawDate){var s=nextDrawDate(r.type,r.date);if(s){r.drawDate=s;ch=true;}}
+    // 自动校准昨晚双色球2026146
+    if(r.type==='双色球'&&issueDigits(r.issue).slice(-4)==='6146'&&!r.drawNums){
+      r.drawNums='02 11 13 15 25 31 + 14';
+      var res6146=autoPrize('双色球',r.myNums,r.drawNums);
+      if(res6146){r.detail=res6146.detail;if(!res6146.isFloat)r.win=res6146.win;}
+      ch=true;
+    }
     if(r.myNums){var fm=smartFormat(r.type,r.myNums,false);if(fm&&fm!==r.myNums){r.myNums=fm;ch=true;}}
     if(r.drawNums){var fd=smartFormat(r.type,r.drawNums,true);if(fd&&fd!==r.drawNums){r.drawNums=fd;ch=true;}}
   });
