@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<title>彩票记录本 v47</title>
+<title>彩票记录本 v48</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -33,60 +33,67 @@
 </script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#FFFFFF;color:#000000;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;font-weight:500;font-size:16px;text-align:left}
-body{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px 70px}
-h1{font-size:25px;color:#FF3B30;margin:0 0 4px;text-align:center;letter-spacing:1px;font-weight:500}
-.ver-line{text-align:center;color:#FF3B30;font-size:13px;margin-bottom:10px;font-weight:500}
+html,body{margin:0;background:#FFFFFF;color:#000000;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;font-weight:500;font-size:18px;text-align:left}
+body{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px 80px}
+h1{font-size:26px;color:#FF3B30;margin:0 0 4px;text-align:center;letter-spacing:1px;font-weight:500}
+.ver-line{text-align:center;color:#FF3B30;font-size:14px;margin-bottom:10px;font-weight:500}
 .today-card{background:#FFFFFF;border:1px solid #FFE1DE;border-radius:14px;padding:12px 14px;margin-bottom:12px;text-align:center;box-shadow:0 2px 8px rgba(255,59,48,.06)}
-.today-date{font-size:16px;font-weight:500;color:#FF3B30;margin-bottom:4px}
-.today-draws{font-size:16px;font-weight:500;color:#FF3B30;line-height:1.5}
-.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:16px;padding:14px 15px;margin-bottom:12px;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+.today-date{font-size:18px;font-weight:500;color:#FF3B30;margin-bottom:4px}
+.today-draws{font-size:18px;font-weight:500;color:#FF3B30;line-height:1.5}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:16px;padding:14px 15px;margin-bottom:14px;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.05)}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card-title{font-size:18px;font-weight:500;color:#FF3B30}
-.toggle-all-btn{width:auto;margin:0;padding:5px 12px;font-size:13px;background:#FFE9E7;color:#FF3B30;border:1px solid #FFD1CD;border-radius:16px;font-weight:500;flex-shrink:0}
-.card-body{margin-top:12px;padding-top:12px;border-top:1px dashed #FFE1DE;color:#000000;font-weight:500}
+.card-title{font-size:20px;font-weight:500;color:#FF3B30}
+.toggle-all-btn{width:auto;margin:0;padding:6px 13px;font-size:15px;background:#FFE9E7;color:#FF3B30;border:1px solid #FFD1CD;border-radius:16px;font-weight:500;flex-shrink:0}
+.card-body{margin-top:12px;padding-top:12px;border-top:1px dashed #FFE1DE;color:#000000;font-weight:500;font-size:18px}
 .hidden{display:none!important}
-.big{font-size:30px;font-weight:500;margin:6px 0;color:#FF3B30}
+.big{font-size:36px;font-weight:500;margin:6px 0 10px;color:#FF3B30;text-align:left}
 .pos{color:#FF3B30}.neg{color:#FF3B30}
-label{display:block;font-size:14px;color:#000000;margin:11px 0 5px;text-align:left;font-weight:500}
-input,select,textarea{width:100%;background:#FFFFFF;border:1px solid #FFD6D3;color:#000000;border-radius:10px;padding:11px;font-size:16px;outline:none;text-align:left;font-weight:500;font-family:inherit}
+label{display:block;font-size:17px;color:#000000;margin:12px 0 6px;text-align:left;font-weight:500}
+input,select,textarea{width:100%;background:#FFFFFF;border:1px solid #FFD6D3;color:#000000;border-radius:10px;padding:12px;font-size:18px;outline:none;text-align:left;font-weight:500;font-family:inherit}
 input::placeholder{color:#000000;opacity:.35}
 input:focus,select:focus,textarea:focus{border-color:#FF3B30}
-button.main-btn{width:100%;background:#FF3B30;color:#FFFFFF;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:500;margin-top:10px;text-align:center}
+button.main-btn{width:100%;background:#FF3B30;color:#FFFFFF;border:0;border-radius:10px;padding:13px;font-size:18px;font-weight:500;margin-top:12px;text-align:center}
 button.main-btn:active{opacity:.85}
-button.btn2{width:100%;background:#FFE9E7;color:#FF3B30;border:1px solid #FFD1CD;border-radius:10px;padding:12px;font-size:15px;font-weight:500;margin-top:10px;text-align:center}
+button.btn2{width:100%;background:#FFE9E7;color:#FF3B30;border:1px solid #FFD1CD;border-radius:10px;padding:13px;font-size:17px;font-weight:500;margin-top:12px;text-align:center}
 button.btn2:active{opacity:.85}
-.item{border-radius:14px;padding:12px 14px;margin-bottom:10px;border:1px solid #F0F0F0;border-left-width:5px;background:#FFFFFF;font-size:14px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.04);color:#000000;font-weight:500}
+.item{border-radius:14px;padding:13px 14px;margin-bottom:12px;border:1px solid #F0F0F0;border-left-width:5px;background:#FFFFFF;font-size:18px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.04);color:#000000;font-weight:500}
 .item.t-ssq{border-left-color:#FF3B30;background:linear-gradient(90deg,#FFF5F4,#FFFFFF 65%)}
 .item.t-dlt{border-left-color:#FF6B6B;background:linear-gradient(90deg,#FFF7F7,#FFFFFF 65%)}
 .item.t-kl8{border-left-color:#FF8A7A;background:linear-gradient(90deg,#FFF8F7,#FFFFFF 65%)}
 .item.t-qxc{border-left-color:#FF9F91;background:linear-gradient(90deg,#FFF9F8,#FFFFFF 65%)}
 .item.t-qlc{border-left-color:#FFB3A7;background:linear-gradient(90deg,#FFFAF9,#FFFFFF 65%)}
 .item.t-other{border-left-color:#FFC7BF;background:#FFFFFF}
-.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none;flex-wrap:wrap;color:#000000;font-weight:500}
-.tag{font-size:12px;padding:3px 9px;border-radius:12px;background:#FFE9E7;color:#FF3B30;white-space:nowrap;font-weight:500}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none;flex-wrap:wrap;color:#000000;font-weight:500;font-size:18px}
+.tag{font-size:15px;padding:4px 11px;border-radius:12px;background:#FFE9E7;color:#FF3B30;white-space:nowrap;font-weight:500}
 .miss{background:#FFF0F0;color:#FF3B30}
-.wait-tag{background:#FFF4E5;color:#FF8A00}
-.item-body{margin-top:10px;padding-top:10px;border-top:1px dashed #FFE1DE;color:#000000;font-weight:500}
-.del{width:auto;background:#FFFFFF;color:#FF3B30;padding:5px 10px;margin:8px 8px 0 0;font-size:13px;font-weight:500;border:1px solid #FFD1CD;border-radius:8px}
-.fix{width:auto;background:#FFFFFF;color:#FF3B30;padding:5px 10px;margin:8px 8px 0 0;font-size:13px;font-weight:500;border:1px solid #FFD1CD;border-radius:8px}
-.hint{font-size:13px;color:#000000;margin-top:7px;line-height:1.5;text-align:left;font-weight:500}
-.small{font-size:14px;color:#000000;line-height:1.7;text-align:left;font-weight:500}
-.predict-nums{font-size:22px;font-weight:500;color:#FF3B30;letter-spacing:1px;margin:9px 0;line-height:1.6;word-break:break-all;text-align:left}
-.pred-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #FFE9E7;font-size:14px;text-align:left;color:#000000;font-weight:500}
+.wait-tag{background:#7C3AED;color:#FFFFFF}
+.item-body{margin-top:12px;padding-top:12px;border-top:1px dashed #FFE1DE;color:#000000;font-weight:500;font-size:18px;line-height:1.7}
+.del{width:auto;background:#FFFFFF;color:#FF3B30;padding:6px 12px;margin:10px 8px 0 0;font-size:16px;font-weight:500;border:1px solid #FFD1CD;border-radius:8px}
+.fix{width:auto;background:#FFFFFF;color:#FF3B30;padding:6px 12px;margin:10px 8px 0 0;font-size:16px;font-weight:500;border:1px solid #FFD1CD;border-radius:8px}
+.hint{font-size:16px;color:#000000;margin-top:8px;line-height:1.5;text-align:left;font-weight:500}
+.small{font-size:17px;color:#000000;line-height:1.7;text-align:left;font-weight:500}
+.predict-nums{font-size:26px;font-weight:500;color:#FF3B30;letter-spacing:1px;margin:10px 0;line-height:1.6;word-break:break-all;text-align:left}
+.pred-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #FFE9E7;font-size:18px;text-align:left;color:#000000;font-weight:500}
 .pred-item:last-child{border-bottom:0}
-.pred-text{color:#000000;word-break:break-all;line-height:1.5;font-size:15px;font-weight:500}
-.pred-sub{font-size:12px;color:#000000;margin-top:3px;font-weight:500}
-.muted{color:#000000;font-size:13px;font-weight:500}
-.inline-edit{margin-top:10px;padding:10px;border:1px solid #FFD1CD;border-radius:10px;background:#FFF9F9}
-.inline-edit label{margin:0 0 6px}
-.inline-edit .edit-actions{display:flex;gap:8px;margin-top:8px}
-.inline-edit .edit-actions button{flex:1;margin-top:0;padding:9px;font-size:14px}
+.pred-text{color:#000000;word-break:break-all;line-height:1.5;font-size:18px;font-weight:500}
+.pred-sub{font-size:15px;color:#000000;margin-top:4px;font-weight:500}
+.muted{color:#000000;font-size:16px;font-weight:500}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.box{background:#FFF7F7;border:1px solid #FFE1DE;border-radius:10px;padding:10px 6px;text-align:center;font-size:16px;color:#000000}
+.box b{display:block;font-size:21px;color:#FF3B30;margin-top:4px}
+.stat-table{width:100%;border-collapse:collapse;font-size:17px;margin-top:12px}
+.stat-table th{background:#FFF3F2;color:#FF3B30;font-weight:500;padding:8px 6px;border-bottom:1px solid #FFD1CD;text-align:left}
+.stat-table td{padding:8px 6px;border-bottom:1px solid #FFE1DE;color:#000000}
+.stat-table th:last-child,.stat-table td:last-child{text-align:right}
+.inline-edit{margin-top:12px;padding:12px;border:1px solid #FFD1CD;border-radius:10px;background:#FFF9F9}
+.inline-edit label{margin:0 0 8px}
+.inline-edit .edit-actions{display:flex;gap:8px;margin-top:10px}
+.inline-edit .edit-actions button{flex:1;margin-top:0;padding:10px;font-size:16px}
 </style>
 </head>
 <body>
 <h1>🎰 彩票记录本</h1>
-<div class="ver-line">版本 v47 · 最新备份已内置</div>
+<div class="ver-line">版本 v48 · 待开奖紫底白字 + 表格统计 + 18号字</div>
 
 <div class="today-card">
   <div class="today-date" id="todayDate"></div>
@@ -100,8 +107,8 @@ button.btn2:active{opacity:.85}
   </div>
   <div class="card-body hidden">
     <div id="net" class="big">0.00 元</div>
-    <div id="stat" class="small"></div>
-    <div id="typeStat" class="small" style="margin-top:6px"></div>
+    <div id="kpiGrid" class="grid3"></div>
+    <div id="typeStat"></div>
   </div>
 </div>
 
@@ -234,7 +241,7 @@ var DEFAULT_PRED_HISTORY = [
   {"id":1798091131079,"type":"快乐8","nums":"03 10 17 20 23 37 39 53 74 80","time":"2026/12/24 13:45:30","note":"近500期历史加权"}
 ];
 
-var KEY='lotto_tool_v47', PRED_KEY='lotto_pred_history_v47';
+var KEY='lotto_tool_v48', PRED_KEY='lotto_pred_history_v48';
 var records=[], predHistory=[], expandedIds={};
 var editingFixId=null;
 
@@ -934,9 +941,30 @@ function render(){
   var net=win-cost,n=document.getElementById('net');
   n.textContent=(net>=0?'+':'')+net.toFixed(2)+' 元';n.className='big '+(net>=0?'pos':'neg');
   var rate=done?(hits/done*100).toFixed(1):'0.0';
-  document.getElementById('stat').textContent='总投入 '+cost.toFixed(0)+'元 ｜ 总奖金 '+win.toFixed(0)+'元 ｜ 记录 '+records.length+'期 ｜ 已开奖 '+done+'期 ｜ 中奖率 '+rate+'%';
-  var ts='';Object.keys(tm).forEach(function(k){var t=tm[k];ts+=k+'：'+t.n+'期，净'+(t.win-t.cost>=0?'+':'')+(t.win-t.cost).toFixed(0)+'　';});
-  document.getElementById('typeStat').textContent=ts;
+
+  var kg=document.getElementById('kpiGrid');
+  if(kg){
+    kg.innerHTML=
+      '<div class="box">总投入<b>'+cost.toFixed(0)+' 元</b></div>'+
+      '<div class="box">总奖金<b>'+win.toFixed(0)+' 元</b></div>'+
+      '<div class="box">记录期数<b>'+records.length+' 期</b></div>'+
+      '<div class="box">已开奖<b>'+done+' 期</b></div>'+
+      '<div class="box">中奖率<b>'+rate+'%</b></div>'+
+      '<div class="box">净盈亏<b>'+(net>=0?'+':'')+net.toFixed(0)+' 元</b></div>';
+  }
+
+  var typeBox=document.getElementById('typeStat');
+  if(typeBox){
+    var keys=Object.keys(tm);
+    var html='<table class="stat-table"><thead><tr><th>彩种</th><th>期数</th><th>投入</th><th>奖金</th><th>净盈亏</th></tr></thead><tbody>';
+    keys.forEach(function(k){
+      var t=tm[k];var tn=t.win-t.cost;
+      html+='<tr><td>'+esc(k)+'</td><td>'+t.n+'</td><td>'+t.cost.toFixed(0)+'</td><td>'+t.win.toFixed(0)+'</td><td>'+(tn>=0?'+':'')+tn.toFixed(0)+'</td></tr>';
+    });
+    if(!keys.length)html+='<tr><td colspan="5">还没有数据</td></tr>';
+    html+='</tbody></table>';
+    typeBox.innerHTML=html;
+  }
 
   var list=document.getElementById('list');
   list.innerHTML='';
@@ -951,7 +979,7 @@ function render(){
     if(isOpen){
       bodyHtml='<div class="item-body">'+
         '<div class="small">购买日期：'+esc(r.date||'—')+' ｜ 开奖日期：'+esc(r.drawDate||'—')+'</div>'+
-        '<div style="margin:6px 0;color:#000000;font-size:15px;font-weight:500">我买：'+esc(r.myNums)+'</div>'+
+        '<div style="margin:6px 0;color:#000000;font-size:18px;font-weight:500">我买：'+esc(r.myNums)+'</div>'+
         (r.drawNums?'<div class="small">开奖：'+esc(r.drawNums)+'</div>':'')+
         (r.detail?'<div class="small">判定：'+esc(r.detail)+'</div>':'')+
         '<div class="small">投入 '+r.cost+'元 ｜ 奖金 '+r.win+'元</div>';
