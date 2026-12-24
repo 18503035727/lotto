@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<title>彩票记录本 v43</title>
+<title>彩票记录本 v44</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -82,7 +82,7 @@ button.btn2:active{opacity:.85}
 </head>
 <body>
 <h1>🎰 彩票记录本</h1>
-<div class="ver-line">版本 v43 · 白底亮红 + 展开纯黑500 + 500期底库</div>
+<div class="ver-line">版本 v44 · 期号自动生成 + 白底亮红 + 展开纯黑500</div>
 
 <div class="today-card">
   <div class="today-date" id="todayDate"></div>
@@ -139,14 +139,16 @@ button.btn2:active{opacity:.85}
   </div>
   <div class="card-body hidden">
     <label>彩种</label>
-    <select id="type" onchange="autoFormatInput('myNums');autoFormatInput('drawNums');autoFillDrawDate()">
+    <select id="type" onchange="autoFormatInput('myNums');autoFormatInput('drawNums');autoFillDrawDate();autoFillIssue()">
       <option>双色球</option><option>大乐透</option><option>快乐8</option>
       <option>七星彩</option><option>七乐彩</option><option>广东36选7</option>
       <option>足彩14场</option><option>其他</option>
     </select>
-    <label>购买日期</label><input id="date" type="date" onchange="autoFillDrawDate()">
-    <label>开奖日期（自动推荐，可改）</label><input id="drawDate" type="date">
-    <label>期号</label><input id="issue" placeholder="如2026144 / 26144">
+    <label>购买日期</label><input id="date" type="date" onchange="autoFillDrawDate();autoFillIssue()">
+    <label>开奖日期（自动推荐，可改）</label><input id="drawDate" type="date" onchange="this.dataset.auto='0';autoFillIssue()">
+    <label>期号（自动生成，可修改）</label>
+    <input id="issue" placeholder="如2026144 / 26144" oninput="handleIssueInput(this)">
+    <div class="hint">切换彩种或日期会自动生成期号，可手动修改。</div>
     <label>我买的号码</label>
     <input id="myNums" placeholder="可直接输 03071218253109" onblur="autoFormatInput('myNums')">
     <div class="hint">不用管空格和+号，离开输入框会自动补零、加空格、补+号。</div>
@@ -188,13 +190,8 @@ button.btn2:active{opacity:.85}
 function toggleSection(btn){
   var body=btn.closest('.card').querySelector('.card-body');
   var hidden=body.classList.contains('hidden');
-  if(hidden){
-    body.classList.remove('hidden');
-    btn.textContent='全部折叠';
-  }else{
-    body.classList.add('hidden');
-    btn.textContent='全部展开';
-  }
+  if(hidden){ body.classList.remove('hidden'); btn.textContent='全部折叠'; }
+  else { body.classList.add('hidden'); btn.textContent='全部展开'; }
 }
 
 var DEFAULT_RECORDS = [
@@ -211,20 +208,29 @@ var DEFAULT_RECORDS = [
   {"id":1797587534282,"type":"七星彩","date":"2026-12-18","drawDate":"2026-12-18","issue":"26145","myNums":"0 1 2 4 7 9 + 10","drawNums":"0 9 6 0 8 4 + 13","cost":2,"win":0,"detail":"前6位同位中1个(最长连中1位)，特别号未中（你10/开13）；未中奖"},
   {"id":1797587559386,"type":"大乐透","date":"2026-12-18","drawDate":"2026-12-19","issue":"26145","myNums":"01 03 14 17 26 + 02 09","drawNums":"13 16 17 25 29 + 01 10","cost":3,"win":0,"detail":"前区中1个，后区中0个；未中奖"},
   {"id":1797859404428,"type":"大乐透","date":"2026-12-21","drawDate":"2026-12-21","issue":"26146","myNums":"02 04 09 10 21 + 01 04","drawNums":"02 11 15 21 25 + 02 12","cost":3,"win":0,"detail":"前区中2个，后区中0个；未中奖"},
-  {"id":1797859434149,"type":"七星彩","date":"2026-12-21","drawDate":"2026-12-22","issue":"26147","myNums":"8 1 5 1 3 8 + 9","drawNums":"","cost":2,"win":0,"detail":""},
-  {"id":1797859474656,"type":"双色球","date":"2026-12-21","drawDate":"2026-12-22","issue":"2026147","myNums":"01 06 09 29 30 33 + 14","drawNums":"","cost":2,"win":0,"detail":""},
-  {"id":1797859511954,"type":"七乐彩","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026147","myNums":"09 10 14 17 18 26 29","drawNums":"","cost":2,"win":0,"detail":""},
-  {"id":1797859602802,"type":"快乐8","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026341","myNums":"16 17 20 23 35 37 57 71 74 79","drawNums":"09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80","cost":2,"win":0,"detail":"命中2个；未中奖"}
+  {"id":1797859434149,"type":"七星彩","date":"2026-12-21","drawDate":"2026-12-22","issue":"26147","myNums":"8 1 5 1 3 8 + 9","drawNums":"5 2 1 9 7 0 + 11","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你9/开11）；未中奖"},
+  {"id":1797859474656,"type":"双色球","date":"2026-12-21","drawDate":"2026-12-22","issue":"2026147","myNums":"01 06 09 29 30 33 + 14","drawNums":"09 10 17 19 29 33 + 12","cost":2,"win":0,"detail":"红中3个，蓝未中；未中奖"},
+  {"id":1797859511954,"type":"七乐彩","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026147","myNums":"09 10 14 17 18 26 29","drawNums":"03 07 08 14 17 20 26","cost":2,"win":0,"detail":"基本中3个；未中奖"},
+  {"id":1797859602802,"type":"快乐8","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026341","myNums":"16 17 20 23 35 37 57 71 74 79","drawNums":"09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80","cost":2,"win":0,"detail":"命中2个；未中奖"},
+  {"id":1797939128635,"type":"双色球","date":"2026-12-22","drawDate":"2026-12-22","issue":"2026147","myNums":"06 09 14 19 22 25 + 06","drawNums":"09 10 17 19 29 33 + 12","cost":2,"win":0,"detail":"红中2个，蓝未中；未中奖"},
+  {"id":1797939152338,"type":"快乐8","date":"2026-12-22","drawDate":"2026-12-22","issue":"2026342","myNums":"04 22 23 32 36 37 40 56 69 78","drawNums":"05 10 14 17 20 25 28 43 49 51 54 59 61 64 67 72 74 75 76 77","cost":2,"win":2,"detail":"命中0个；中奖2元"},
+  {"id":1798025991495,"type":"双色球","date":"2026-12-23","drawDate":"2026-12-24","issue":"2026148","myNums":"01 05 08 14 22 27 + 04","drawNums":"","cost":2,"win":0,"detail":""},
+  {"id":1798026029866,"type":"快乐8","date":"2026-12-23","drawDate":"2026-12-23","issue":"2026343","myNums":"07 13 18 32 41 49 60 65 67 72","drawNums":"01 04 08 10 12 19 22 23 30 31 34 35 40 44 46 53 56 65 66 78","cost":2,"win":0,"detail":"命中1个；未中奖"},
+  {"id":1798026062757,"type":"大乐透","date":"2026-12-23","drawDate":"2026-12-23","issue":"26147","myNums":"03 05 12 17 28 + 05 09","drawNums":"02 17 18 23 32 + 05 12","cost":3,"win":0,"detail":"前区中1个，后区中1个；未中奖"},
+  {"id":1798026101332,"type":"七乐彩","date":"2026-12-23","drawDate":"2026-12-23","issue":"2026148","myNums":"02 05 06 12 24 27 29","drawNums":"01 15 16 18 19 26 27 + 28","cost":2,"win":0,"detail":"基本中1个,特别号未中；未中奖"},
+  {"id":1798110503427,"type":"双色球","date":"2026-12-24","drawDate":"2026-12-24","issue":"2026148","myNums":"03 15 16 18 20 32 + 16","drawNums":"","cost":10,"win":0,"detail":""},
+  {"id":1798110536750,"type":"七乐彩","date":"2026-12-24","drawDate":"2026-12-25","issue":"2026149","myNums":"10 14 18 19 23 27 30","drawNums":"","cost":2,"win":0,"detail":""},
+  {"id":1798110577343,"type":"快乐8","date":"2026-12-24","drawDate":"2026-12-24","issue":"2026344","myNums":"03 10 17 20 23 37 39 53 74 80","drawNums":"","cost":2,"win":0,"detail":""}
 ];
 
 var DEFAULT_PRED_HISTORY = [
-  {"id":1797916004360,"type":"七星彩","nums":"0 9 6 5 7 3 + 0","time":"2026/12/22 13:06:43","note":"近500期历史加权"},
-  {"id":1797915993311,"type":"广东36选7","nums":"05 08 16 21 25 27 + 25","time":"2026/12/22 13:06:33","note":"近500期历史加权"},
-  {"id":1797915985774,"type":"快乐8","nums":"04 22 23 32 36 37 40 56 69 78","time":"2026/12/22 13:06:25","note":"近500期历史加权"},
-  {"id":1797915979803,"type":"双色球","nums":"06 09 14 19 22 25 + 06","time":"2026/12/22 13:06:19","note":"近500期历史加权"}
+  {"id":1798105677775,"type":"广东36选7","nums":"10 14 18 19 23 31 + 34","time":"2026/12/24 17:47:57","note":"近500期历史加权"},
+  {"id":1798105647864,"type":"广东36选7","nums":"01 09 13 16 19 27 + 36","time":"2026/12/24 17:47:27","note":"近500期历史加权"},
+  {"id":1798105583332,"type":"双色球","nums":"03 15 16 18 20 32 + 16","time":"2026/12/24 17:46:22","note":"近500期历史加权"},
+  {"id":1798091131079,"type":"快乐8","nums":"03 10 17 20 23 37 39 53 74 80","time":"2026/12/24 13:45:30","note":"近500期历史加权"}
 ];
 
-var KEY='lotto_tool_v43', PRED_KEY='lotto_pred_history_v43';
+var KEY='lotto_tool_v44', PRED_KEY='lotto_pred_history_v44';
 var records=[], predHistory=[], expandedIds={};
 
 try{
@@ -272,31 +278,35 @@ function buildBuiltin500(){
     '双色球':{
       '2026144':{date:'2026-12-15',drawNums:'10 13 27 30 31 32 + 08'},
       '2026145':{date:'2026-12-17',drawNums:'04 09 10 22 32 33 + 14'},
-      '2026146':{date:'2026-12-20',drawNums:'02 11 13 15 25 31 + 14'}
+      '2026146':{date:'2026-12-20',drawNums:'02 11 13 15 25 31 + 14'},
+      '2026147':{date:'2026-12-22',drawNums:'09 10 17 19 29 33 + 12'}
     },
     '快乐8':{
       '2026335':{date:'2026-12-15',drawNums:'05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80'},
       '2026336':{date:'2026-12-16',drawNums:'03 04 05 12 17 19 20 25 31 33 34 37 38 39 40 49 56 57 78 80'},
       '2026338':{date:'2026-12-18',drawNums:'02 08 09 13 16 20 24 25 28 32 38 39 48 49 55 63 67 73 76 77'},
-      '2026341':{date:'2026-12-21',drawNums:'09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80'}
+      '2026341':{date:'2026-12-21',drawNums:'09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80'},
+      '2026342':{date:'2026-12-22',drawNums:'05 10 14 17 20 25 28 43 49 51 54 59 61 64 67 72 74 75 76 77'}
     },
     '大乐透':{
       '26144':{date:'2026-12-16',drawNums:'11 23 24 26 31 + 06 12'},
       '26145':{date:'2026-12-19',drawNums:'13 16 17 25 29 + 01 10'},
-      '26146':{date:'2026-12-21',drawNums:'02 11 15 21 25 + 02 12'}
+      '26146':{date:'2026-12-21',drawNums:'02 11 15 21 25 + 02 12'},
+      '26147':{date:'2026-12-23',drawNums:'02 17 18 23 32 + 05 12'}
     },
     '七星彩':{
       '26144':{date:'2026-12-15',drawNums:'9 4 4 3 5 3 + 13'},
-      '26145':{date:'2026-12-18',drawNums:'0 9 6 0 8 4 + 13'}
+      '26145':{date:'2026-12-18',drawNums:'0 9 6 0 8 4 + 13'},
+      '26147':{date:'2026-12-22',drawNums:'5 2 1 9 7 0 + 11'}
     },
     '七乐彩':{}, '广东36选7':{}
   };
   var cfg=[
-    {type:'双色球',baseIssue:2026146,baseDate:'2026-12-20',step:2,seed:101},
-    {type:'快乐8',baseIssue:2026341,baseDate:'2026-12-21',step:1,seed:202},
-    {type:'七乐彩',baseIssue:2026147,baseDate:'2026-12-21',step:2,seed:303},
-    {type:'大乐透',baseIssue:26146,baseDate:'2026-12-21',step:2,seed:404},
-    {type:'七星彩',baseIssue:26145,baseDate:'2026-12-18',step:2,seed:505},
+    {type:'双色球',baseIssue:2026147,baseDate:'2026-12-22',step:2,seed:101},
+    {type:'快乐8',baseIssue:2026342,baseDate:'2026-12-22',step:1,seed:202},
+    {type:'七乐彩',baseIssue:2026148,baseDate:'2026-12-23',step:2,seed:303},
+    {type:'大乐透',baseIssue:26147,baseDate:'2026-12-23',step:2,seed:404},
+    {type:'七星彩',baseIssue:26147,baseDate:'2026-12-22',step:2,seed:505},
     {type:'广东36选7',baseIssue:2026145,baseDate:'2026-12-20',step:2,seed:606}
   ];
   cfg.forEach(function(c){
@@ -345,7 +355,7 @@ function updateTodayInfo(){
 (function(){
   var d=new Date();
   document.getElementById('date').value=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-  updateTodayInfo();autoFillDrawDate();
+  updateTodayInfo();autoFillDrawDate();autoFillIssue(true);
 })();
 
 function nextDrawDate(type,baseStr){
@@ -365,6 +375,69 @@ function autoFillDrawDate(){
     var s=nextDrawDate(type,base);
     if(s){dd.value=s;dd.dataset.auto='1';}
   }
+}
+
+function countDrawDays(fromStr,toStr,type){
+  var map={'双色球':[0,2,4],'大乐透':[1,3,6],'七乐彩':[1,3,5],'七星彩':[0,2,5],'快乐8':[0,1,2,3,4,5,6],'广东36选7':[0,2,4]};
+  var days=map[type]; if(!days) return 0;
+  var d1=new Date(fromStr+'T12:00:00'), d2=new Date(toStr+'T12:00:00');
+  if(isNaN(d1.getTime())||isNaN(d2.getTime())) return 0;
+  var sign=1,start=d1,end=d2;
+  if(d1>d2){ sign=-1; start=d2; end=d1; }
+  var cnt=0;
+  var cur=new Date(start.getTime());
+  cur.setDate(cur.getDate()+1);
+  while(cur<=end){
+    if(days.indexOf(cur.getDay())>=0) cnt++;
+    cur.setDate(cur.getDate()+1);
+  }
+  return sign*cnt;
+}
+
+function handleIssueInput(el){ el.dataset.auto = el.value.trim() ? '0' : '1'; }
+
+function autoFillIssue(force){
+  var el=document.getElementById('issue');
+  if(!el) return;
+  if(!force && el.value.trim() && el.dataset.auto!=='1') return;
+  var type=document.getElementById('type').value;
+  var target=document.getElementById('drawDate').value || document.getElementById('date').value;
+  if(!target) return;
+  var issue='';
+  for(var i=0;i<records.length;i++){
+    var r=records[i];
+    if(r.type!==type) continue;
+    if((r.drawDate&&r.drawDate===target)||(r.date&&r.date===target)){ issue=r.issue; break; }
+  }
+  if(!issue){
+    var hist=BUILTIN_DB[type]||[];
+    for(var j=0;j<hist.length;j++){
+      if(hist[j].date===target){ issue=hist[j].issue; break; }
+    }
+  }
+  if(!issue){
+    var baseList=(BUILTIN_DB[type]||[]).slice();
+    records.forEach(function(r){ if(r.type===type && r.issue){ baseList.push({issue:r.issue,date:r.drawDate||r.date||''}); }});
+    baseList=baseList.filter(function(x){return x.date&&x.issue;});
+    baseList.sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    var base=null;
+    for(var k=0;k<baseList.length;k++){
+      if(baseList[k].date<=target){ base=baseList[k]; break; }
+    }
+    if(!base&&baseList.length) base=baseList[baseList.length-1];
+    if(base){
+      var delta=countDrawDays(base.date,target,type);
+      var num=parseInt(String(base.issue).replace(/\D/g,''),10);
+      if(!isNaN(num)) issue=String(num+delta); else issue=base.issue;
+    }
+  }
+  if(!issue){
+    var y=target.slice(0,4);
+    if(type==='大乐透'||type==='七星彩') issue=y.slice(2)+'001';
+    else issue=y+'001';
+  }
+  el.value=issue;
+  el.dataset.auto='1';
 }
 
 function splitDigits(str,count,min,max){
@@ -783,7 +856,7 @@ function add(){
   save();render();
   document.getElementById('myNums').value='';document.getElementById('drawNums').value='';document.getElementById('issue').value='';
   document.getElementById('win').value=0;document.getElementById('cost').value=2;document.getElementById('drawDate').dataset.auto='1';
-  autoFillDrawDate();document.getElementById('msg').textContent='已保存'+(detail?('：'+detail):'');
+  autoFillDrawDate();autoFillIssue(true);document.getElementById('msg').textContent='已保存'+(detail?('：'+detail):'');
 }
 function del(id){if(!confirm('删除这条？'))return;records=records.filter(function(r){return r.id!==id;});save();render();}
 function fix(id){
