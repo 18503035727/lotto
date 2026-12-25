@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>彩票记录本</title>
-<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p9-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp9-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2F7e4c05b4e1dd4fb29dffa780c99efce9.html%3Flk3s%3D8e244e95%26rcl%3D2026122521442215886D1ECF4D283F4E0E%26rrcfp%3D1860f75c%26x-expires%3D1798811062%26x-signature%3Dl57O2GgLM9cER6NggVCUKHDYU9s%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p26-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp26-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2F53918225ddd84e03a8c58c2fac1ff34c.html%3Flk3s%3D8e244e95%26rcl%3D202612252226033222514BAFA8E90FF4C4%26rrcfp%3D1860f75c%26x-expires%3D1798813563%26x-signature%3DadMSejk7zOhNWHx55OMq7JvTDVU%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
 <script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;name=AdGuard%20Extra&amp;type=user-script"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -539,17 +539,20 @@ function extractDrawList(type,j){
   var out=[];
   arr.forEach(function(item){
     if(!item||typeof item!=='object')return;
-    var issue=String(item.expect||item.period||item.issue||item.qh||item.term||item.code||item.lotteryDrawNum||'');
-    var date=normalizeDate(item.openTime||item.date||item.time||item.kjsj||item.lotteryDrawTime||'');
+    var issue=String(item.expect||item.period||item.issue||item.qh||item.term||item.code||item.lotteryDrawNum||item.code||'');
+    var date=normalizeDate(item.openTime||item.date||item.time||item.kjsj||item.lotteryDrawTime||item.drawTime||'');
     var dn='';
     if(item.red||item.blue){
       var reds=toArr(item.red).map(function(x){return pad2(parseInt(x,10));}).filter(function(x){return x!=='NaN';});
-      var blues=toArr(item.blue).map(function(x){return pad2(parseInt(x,10));}).filter(function(x){return x!=='NaN';});
+      var blues=toArr(item.blue||item.blue2).map(function(x){return pad2(parseInt(x,10));}).filter(function(x){return x!=='NaN';});
       if(type==='双色球'&&reds.length>=6)dn=reds.slice(0,6).join(' ')+(blues[0]?' + '+blues[0]:'');
       else if(type==='快乐8'&&reds.length>=20)dn=reds.slice(0,20).join(' ');
       else if(type==='七乐彩'&&reds.length>=7)dn=reds.slice(0,7).join(' ')+(blues[0]?' + '+blues[0]:'');
       else if(type==='大乐透'&&reds.length>=5&&blues.length>=2)dn=reds.slice(0,5).join(' ')+' + '+blues.slice(0,2).join(' ');
       else if(type==='七星彩'&&reds.length>=6)dn=reds.slice(0,6).map(function(x){return String(parseInt(x,10));}).join(' ')+(blues[0]?' + '+blues[0]:'');
+    }
+    if(!dn&&item.lotteryDrawResult){
+      dn=smartFormat(type,item.lotteryDrawResult,true);
     }
     if(!dn){
       var raw=String(item.openCode||item.number||item.numbers||item.result||item.code_num||item.kjhm||item.lotteryDrawResult||'');
@@ -561,52 +564,32 @@ function extractDrawList(type,j){
 }
 
 function fetchWelfareLatest(type){
-  var directUrls=[];
-  if(type==='双色球'){
-    directUrls=[
-      'https://api.pearktrue.cn/api/lottery/?name=ssq',
-      'https://api.vvhan.com/api/lottery?type=ssq',
-      'https://api.oick.cn/lishicaipiao/api.php?type=ssq',
-      'https://api.52vmy.cn/api/query/lottery?type=ssq',
-      'https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/latest.json',
-      'https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/latest.json'
-    ];
-  }else if(type==='快乐8'){
-    directUrls=[
-      'https://api.pearktrue.cn/api/lottery/?name=kl8',
-      'https://api.vvhan.com/api/lottery?type=kl8',
-      'https://api.oick.cn/lishicaipiao/api.php?type=kl8',
-      'https://api.52vmy.cn/api/query/lottery?type=kl8'
-    ];
-  }else if(type==='七乐彩'){
-    directUrls=[
-      'https://api.pearktrue.cn/api/lottery/?name=qlc',
-      'https://api.vvhan.com/api/lottery?type=qlc',
-      'https://api.oick.cn/lishicaipiao/api.php?type=qlc',
-      'https://api.52vmy.cn/api/query/lottery?type=qlc'
-    ];
-  }else{
-    return Promise.reject(new Error('该福彩彩种暂不支持自动更新'));
-  }
-
-  var urls=directUrls.slice();
   var cwlName={'双色球':'ssq','快乐8':'kl8','七乐彩':'qlc'}[type];
-  if(cwlName){
-    var cwl='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name='+cwlName+'&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=';
-    urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(cwl));
-    urls.push('https://corsproxy.io/?url='+encodeURIComponent(cwl));
-    urls.push(cwl);
+  if(!cwlName)return Promise.reject(new Error('该福彩彩种暂不支持自动更新'));
+
+  var cwl='https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name='+cwlName+'&issueCount=30&issueStart=&issueEnd=&dayStart=&dayEnd=';
+  var urls=[
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(cwl),
+    'https://corsproxy.io/?url='+encodeURIComponent(cwl),
+    'https://thingproxy.freeboard.io/fetch/'+cwl,
+    'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(cwl),
+    cwl
+  ];
+  if(type==='双色球'){
+    urls.push('https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/latest.json');
+    urls.push('https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/latest.json');
   }
 
+  var errors=[];
   var idx=0;
   function next(){
-    if(idx>=urls.length)return Promise.reject(new Error('福彩接口均失败'));
+    if(idx>=urls.length)return Promise.reject(new Error('福彩接口均失败：'+errors.slice(0,3).join('；')));
     var u=urls[idx++];
-    return fetchDirectJson(u,7000).then(function(j){
+    return fetchDirectJson(u,9000).then(function(j){
       var list=extractDrawList(type,j);
-      if(!list.length)throw new Error('无有效开奖数据');
+      if(!list.length)throw new Error('接口无有效号码');
       return list;
-    }).catch(function(){return next();});
+    }).catch(function(err){errors.push(err.message||String(err));return next();});
   }
   return next();
 }
