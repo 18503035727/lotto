@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>彩票记录本</title>
-<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p26-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp26-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2F53918225ddd84e03a8c58c2fac1ff34c.html%3Flk3s%3D8e244e95%26rcl%3D202612252226033222514BAFA8E90FF4C4%26rrcfp%3D1860f75c%26x-expires%3D1798813563%26x-signature%3DadMSejk7zOhNWHx55OMq7JvTDVU%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p26-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp26-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2Faa05eb20ff9a49788c811ee1134e2e6a.html%3Flk3s%3D8e244e95%26rcl%3D2026122522485535B76B163563C8440F8F%26rrcfp%3D1860f75c%26x-expires%3D1798814935%26x-signature%3DeRbAtBJCcVTOIwlyc40kDdlNTe4%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
 <script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;name=AdGuard%20Extra&amp;type=user-script"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -219,53 +219,429 @@ function toggleSection(el){
 }
 
 var DEFAULT_RECORDS = [
-  {"id":1797338869196,"type":"双色球","date":"2026-12-15","issue":"2026144","myNums":"02 08 15 21 26 31 + 07","drawNums":"10 13 27 30 31 32 + 08","cost":10,"win":0,"detail":"红中1个，蓝未中；未中奖","drawDate":"2026-12-15"},
-  {"id":1797338896569,"type":"七星彩","date":"2026-12-15","issue":"26144","myNums":"3 1 6 8 2 5 + 4","drawNums":"9 4 4 3 5 3 + 13","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖","drawDate":"2026-12-15"},
-  {"id":1797338937169,"type":"快乐8","date":"2026-12-15","issue":"2026335","myNums":"03 14 22 29 36 45 53 61 70 78","drawNums":"05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80","cost":2,"win":0,"detail":"命中1个；未中奖","drawDate":"2026-12-15"},
-  {"id":1797384235267,"type":"大乐透","date":"2026-12-16","issue":"26144","myNums":"01 02 05 07 32 + 03 08","drawNums":"11 23 24 26 31 + 06 12","cost":3,"win":0,"detail":"前区中0个，后区中0个；未中奖","drawDate":"2026-12-16"},
-  {"id":1797419548243,"type":"双色球","date":"2026-12-16","issue":"2026145","myNums":"01 02 17 22 26 31 + 13","drawNums":"04 09 10 22 32 33 + 14","cost":2,"win":0,"detail":"红中1个，蓝未中；未中奖","drawDate":"2026-12-17"},
-  {"id":1797419586501,"type":"快乐8","date":"2026-12-16","issue":"2026336","myNums":"02 03 15 50 51 58 59 72 73 75","drawNums":"03 04 05 12 17 19 20 25 31 33 34 37 38 39 40 49 56 57 78 80","cost":2,"win":0,"detail":"命中1个；未中奖","drawDate":"2026-12-16"},
-  {"id":1797419609703,"type":"七星彩","date":"2026-12-16","issue":"26145","myNums":"8 9 0 5 9 3 + 5","drawNums":"0 9 6 0 8 4 + 13","cost":2,"win":0,"detail":"前6位同位中1个(最长连中1位)，特别号未中（你5/开13）；未中奖","drawDate":"2026-12-18"},
-  {"id":1797432050014,"type":"大乐透","date":"2026-12-16","drawDate":"2026-12-16","issue":"26144","myNums":"01 04 26 28 32 + 04 08","drawNums":"11 23 24 26 31 + 06 12","cost":3,"win":0,"detail":"前区中1个，后区中0个；未中奖"},
-  {"id":1797587472123,"type":"快乐8","date":"2026-12-18","drawDate":"2026-12-18","issue":"2026338","myNums":"02 06 07 14 15 31 47 48 52 55","drawNums":"02 08 09 13 16 20 24 25 28 32 38 39 48 49 55 63 67 73 76 77","cost":2,"win":0,"detail":"命中3个；未中奖"},
-  {"id":1797587505775,"type":"双色球","date":"2026-12-18","drawDate":"2026-12-20","issue":"2026146","myNums":"02 06 21 27 30 33 + 03","drawNums":"02 11 13 15 25 31 + 14","cost":10,"win":0,"detail":"红中1个，蓝未中；未中奖"},
-  {"id":1797587534282,"type":"七星彩","date":"2026-12-18","drawDate":"2026-12-18","issue":"26145","myNums":"0 1 2 4 7 9 + 10","drawNums":"0 9 6 0 8 4 + 13","cost":2,"win":0,"detail":"前6位同位中1个(最长连中1位)，特别号未中（你10/开13）；未中奖"},
-  {"id":1797587559386,"type":"大乐透","date":"2026-12-18","drawDate":"2026-12-19","issue":"26145","myNums":"01 03 14 17 26 + 02 09","drawNums":"13 16 17 25 29 + 01 10","cost":3,"win":0,"detail":"前区中1个，后区中0个；未中奖"},
-  {"id":1797859404428,"type":"大乐透","date":"2026-12-21","drawDate":"2026-12-21","issue":"26146","myNums":"02 04 09 10 21 + 01 04","drawNums":"02 11 15 21 25 + 02 12","cost":3,"win":0,"detail":"前区中2个，后区中0个；未中奖"},
-  {"id":1797859434149,"type":"七星彩","date":"2026-12-21","drawDate":"2026-12-22","issue":"26147","myNums":"8 1 5 1 3 8 + 9","drawNums":"5 2 1 9 7 0 + 11","cost":2,"win":0,"detail":"前6位同位中0个(最长连中0位)，特别号未中（你9/开11）；未中奖"},
-  {"id":1797859474656,"type":"双色球","date":"2026-12-21","drawDate":"2026-12-22","issue":"2026147","myNums":"01 06 09 29 30 33 + 14","drawNums":"09 10 17 19 29 33 + 12","cost":2,"win":0,"detail":"红中3个，蓝未中；未中奖"},
-  {"id":1797859511954,"type":"七乐彩","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026147","myNums":"09 10 14 17 18 26 29","drawNums":"11 14 15 16 18 25 28","cost":2,"win":0,"detail":"基本中2个；未中奖"},
-  {"id":1797859602802,"type":"快乐8","date":"2026-12-21","drawDate":"2026-12-21","issue":"2026341","myNums":"16 17 20 23 35 37 57 71 74 79","drawNums":"09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80","cost":2,"win":0,"detail":"命中2个；未中奖"},
-  {"id":1797939128635,"type":"双色球","date":"2026-12-22","drawDate":"2026-12-22","issue":"2026147","myNums":"06 09 14 19 22 25 + 06","drawNums":"09 10 17 19 29 33 + 12","cost":2,"win":0,"detail":"红中2个，蓝未中；未中奖"},
-  {"id":1797939152338,"type":"快乐8","date":"2026-12-22","drawDate":"2026-12-22","issue":"2026342","myNums":"04 22 23 32 36 37 40 56 69 78","drawNums":"05 10 14 17 20 25 28 43 49 51 54 59 61 64 67 72 74 75 76 77","cost":2,"win":2,"detail":"命中0个；中奖2元"},
-  {"id":1798025991495,"type":"双色球","date":"2026-12-23","drawDate":"2026-12-24","issue":"2026148","myNums":"01 05 08 14 22 27 + 04","drawNums":"04 13 19 22 23 29 + 13","cost":2,"win":0,"detail":"红中1个，蓝未中；未中奖"},
-  {"id":1798026029866,"type":"快乐8","date":"2026-12-23","drawDate":"2026-12-23","issue":"2026343","myNums":"07 13 18 32 41 49 60 65 67 72","drawNums":"01 04 08 10 12 19 22 23 30 31 34 35 40 44 46 53 56 65 66 78","cost":2,"win":0,"detail":"命中1个；未中奖"},
-  {"id":1798026062757,"type":"大乐透","date":"2026-12-23","drawDate":"2026-12-23","issue":"26147","myNums":"03 05 12 17 28 + 05 09","drawNums":"02 17 18 23 32 + 05 12","cost":3,"win":0,"detail":"前区中1个，后区中1个；未中奖"},
-  {"id":1798026101332,"type":"七乐彩","date":"2026-12-23","drawDate":"2026-12-23","issue":"2026148","myNums":"02 05 06 12 24 27 29","drawNums":"03 07 08 14 17 20 26","cost":2,"win":0,"detail":"基本中0个；未中奖"},
-  {"id":1798110503427,"type":"双色球","date":"2026-12-24","drawDate":"2026-12-24","issue":"2026148","myNums":"03 15 16 18 20 32 + 16","drawNums":"04 13 19 22 23 29 + 13","cost":10,"win":0,"detail":"红中0个，蓝未中；未中奖"},
-  {"id":1798110536750,"type":"七乐彩","date":"2026-12-24","drawDate":"2026-12-25","issue":"2026149","myNums":"10 14 18 19 23 27 30","drawNums":"","cost":2,"win":0,"detail":""},
-  {"id":1798110577343,"type":"快乐8","date":"2026-12-24","drawDate":"2026-12-24","issue":"2026344","myNums":"03 10 17 20 23 37 39 53 74 80","drawNums":"04 05 06 09 10 11 16 17 27 35 44 48 61 62 65 72 75 78 79 80","cost":2,"win":0,"detail":"命中3个；未中奖"}
+  {
+    "id": 1797338869196,
+    "type": "双色球",
+    "date": "2026-12-15",
+    "issue": "2026144",
+    "myNums": "02 08 15 21 26 31 + 07",
+    "drawNums": "10 13 27 30 31 32 + 08",
+    "cost": 10,
+    "win": 0,
+    "detail": "红中1个，蓝未中；未中奖",
+    "drawDate": "2026-12-15"
+  },
+  {
+    "id": 1797338896569,
+    "type": "七星彩",
+    "date": "2026-12-15",
+    "issue": "26144",
+    "myNums": "3 1 6 8 2 5 + 4",
+    "drawNums": "9 4 4 3 5 3 + 13",
+    "cost": 2,
+    "win": 0,
+    "detail": "前6位同位中0个(最长连中0位)，特别号未中（你4/开13）；未中奖",
+    "drawDate": "2026-12-15"
+  },
+  {
+    "id": 1797338937169,
+    "type": "快乐8",
+    "date": "2026-12-15",
+    "issue": "2026335",
+    "myNums": "03 14 22 29 36 45 53 61 70 78",
+    "drawNums": "05 09 13 14 15 17 24 31 33 40 42 43 48 51 52 57 68 71 75 80",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中1个；未中奖",
+    "drawDate": "2026-12-15"
+  },
+  {
+    "id": 1797384235267,
+    "type": "大乐透",
+    "date": "2026-12-16",
+    "issue": "26144",
+    "myNums": "01 02 05 07 32 + 03 08",
+    "drawNums": "11 23 24 26 31 + 06 12",
+    "cost": 3,
+    "win": 0,
+    "detail": "前区中0个，后区中0个；未中奖",
+    "drawDate": "2026-12-16"
+  },
+  {
+    "id": 1797419548243,
+    "type": "双色球",
+    "date": "2026-12-16",
+    "issue": "2026145",
+    "myNums": "01 02 17 22 26 31 + 13",
+    "drawNums": "04 09 10 14 22 32 + 10",
+    "cost": 2,
+    "win": 0,
+    "detail": "红中1个，蓝未中；未中奖",
+    "drawDate": "2026-12-17"
+  },
+  {
+    "id": 1797419586501,
+    "type": "快乐8",
+    "date": "2026-12-16",
+    "issue": "2026336",
+    "myNums": "02 03 15 50 51 58 59 72 73 75",
+    "drawNums": "03 04 05 12 17 19 20 25 31 33 34 37 38 39 40 49 56 57 78 80",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中1个；未中奖",
+    "drawDate": "2026-12-16"
+  },
+  {
+    "id": 1797419609703,
+    "type": "七星彩",
+    "date": "2026-12-16",
+    "issue": "26145",
+    "myNums": "8 9 0 5 9 3 + 5",
+    "drawNums": "0 9 6 0 8 4 + 13",
+    "cost": 2,
+    "win": 0,
+    "detail": "前6位同位中1个(最长连中1位)，特别号未中（你5/开13）；未中奖",
+    "drawDate": "2026-12-18"
+  },
+  {
+    "id": 1797432050014,
+    "type": "大乐透",
+    "date": "2026-12-16",
+    "drawDate": "2026-12-16",
+    "issue": "26144",
+    "myNums": "01 04 26 28 32 + 04 08",
+    "drawNums": "11 23 24 26 31 + 06 12",
+    "cost": 3,
+    "win": 0,
+    "detail": "前区中1个，后区中0个；未中奖"
+  },
+  {
+    "id": 1797587472123,
+    "type": "快乐8",
+    "date": "2026-12-18",
+    "drawDate": "2026-12-18",
+    "issue": "2026338",
+    "myNums": "02 06 07 14 15 31 47 48 52 55",
+    "drawNums": "02 08 09 13 16 20 24 25 28 32 38 39 48 49 55 63 67 73 76 77",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中3个；未中奖"
+  },
+  {
+    "id": 1797587505775,
+    "type": "双色球",
+    "date": "2026-12-18",
+    "drawDate": "2026-12-20",
+    "issue": "2026146",
+    "myNums": "02 06 21 27 30 33 + 03",
+    "drawNums": "02 11 13 15 25 31 + 14",
+    "cost": 10,
+    "win": 0,
+    "detail": "红中1个，蓝未中；未中奖"
+  },
+  {
+    "id": 1797587534282,
+    "type": "七星彩",
+    "date": "2026-12-18",
+    "drawDate": "2026-12-18",
+    "issue": "26145",
+    "myNums": "0 1 2 4 7 9 + 10",
+    "drawNums": "0 9 6 0 8 4 + 13",
+    "cost": 2,
+    "win": 0,
+    "detail": "前6位同位中1个(最长连中1位)，特别号未中（你10/开13）；未中奖"
+  },
+  {
+    "id": 1797587559386,
+    "type": "大乐透",
+    "date": "2026-12-18",
+    "drawDate": "2026-12-19",
+    "issue": "26145",
+    "myNums": "01 03 14 17 26 + 02 09",
+    "drawNums": "13 16 17 25 29 + 01 10",
+    "cost": 3,
+    "win": 0,
+    "detail": "前区中1个，后区中0个；未中奖"
+  },
+  {
+    "id": 1797859404428,
+    "type": "大乐透",
+    "date": "2026-12-21",
+    "drawDate": "2026-12-21",
+    "issue": "26146",
+    "myNums": "02 04 09 10 21 + 01 04",
+    "drawNums": "02 11 15 21 25 + 02 12",
+    "cost": 3,
+    "win": 0,
+    "detail": "前区中2个，后区中0个；未中奖"
+  },
+  {
+    "id": 1797859434149,
+    "type": "七星彩",
+    "date": "2026-12-21",
+    "drawDate": "2026-12-22",
+    "issue": "26147",
+    "myNums": "8 1 5 1 3 8 + 9",
+    "drawNums": "5 2 1 9 7 0 + 11",
+    "cost": 2,
+    "win": 0,
+    "detail": "前6位同位中0个(最长连中0位)，特别号未中（你9/开11）；未中奖"
+  },
+  {
+    "id": 1797859474656,
+    "type": "双色球",
+    "date": "2026-12-21",
+    "drawDate": "2026-12-22",
+    "issue": "2026147",
+    "myNums": "01 06 09 29 30 33 + 14",
+    "drawNums": "09 10 17 19 29 33 + 12",
+    "cost": 2,
+    "win": 0,
+    "detail": "红中3个，蓝未中；未中奖"
+  },
+  {
+    "id": 1797859511954,
+    "type": "七乐彩",
+    "date": "2026-12-21",
+    "drawDate": "2026-12-21",
+    "issue": "2026147",
+    "myNums": "09 10 14 17 18 26 29",
+    "drawNums": "01 02 12 13 14 25 28 + 11",
+    "cost": 2,
+    "win": 0,
+    "detail": "基本中1个,特别号未中；未中奖"
+  },
+  {
+    "id": 1797859602802,
+    "type": "快乐8",
+    "date": "2026-12-21",
+    "drawDate": "2026-12-21",
+    "issue": "2026341",
+    "myNums": "16 17 20 23 35 37 57 71 74 79",
+    "drawNums": "09 10 12 17 21 22 24 26 34 43 44 47 53 57 58 63 69 72 76 80",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中2个；未中奖"
+  },
+  {
+    "id": 1797939128635,
+    "type": "双色球",
+    "date": "2026-12-22",
+    "drawDate": "2026-12-22",
+    "issue": "2026147",
+    "myNums": "06 09 14 19 22 25 + 06",
+    "drawNums": "09 10 17 19 29 33 + 12",
+    "cost": 2,
+    "win": 0,
+    "detail": "红中2个，蓝未中；未中奖"
+  },
+  {
+    "id": 1797939152338,
+    "type": "快乐8",
+    "date": "2026-12-22",
+    "drawDate": "2026-12-22",
+    "issue": "2026342",
+    "myNums": "04 22 23 32 36 37 40 56 69 78",
+    "drawNums": "05 10 14 17 20 25 28 43 49 51 54 59 61 64 67 72 74 75 76 77",
+    "cost": 2,
+    "win": 2,
+    "detail": "命中0个；中奖2元"
+  },
+  {
+    "id": 1798025991495,
+    "type": "双色球",
+    "date": "2026-12-23",
+    "drawDate": "2026-12-24",
+    "issue": "2026148",
+    "myNums": "01 05 08 14 22 27 + 04",
+    "drawNums": "04 13 19 22 23 29 + 13",
+    "cost": 2,
+    "win": 0,
+    "detail": "红中1个，蓝未中；未中奖"
+  },
+  {
+    "id": 1798026029866,
+    "type": "快乐8",
+    "date": "2026-12-23",
+    "drawDate": "2026-12-23",
+    "issue": "2026343",
+    "myNums": "07 13 18 32 41 49 60 65 67 72",
+    "drawNums": "01 04 08 10 12 19 22 23 30 31 34 35 40 44 46 53 56 65 66 78",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中1个；未中奖"
+  },
+  {
+    "id": 1798026062757,
+    "type": "大乐透",
+    "date": "2026-12-23",
+    "drawDate": "2026-12-23",
+    "issue": "26147",
+    "myNums": "03 05 12 17 28 + 05 09",
+    "drawNums": "02 17 18 23 32 + 05 12",
+    "cost": 3,
+    "win": 0,
+    "detail": "前区中1个，后区中1个；未中奖"
+  },
+  {
+    "id": 1798026101332,
+    "type": "七乐彩",
+    "date": "2026-12-23",
+    "drawDate": "2026-12-23",
+    "issue": "2026148",
+    "myNums": "02 05 06 12 24 27 29",
+    "drawNums": "01 15 16 18 19 26 27 + 28",
+    "cost": 2,
+    "win": 0,
+    "detail": "基本中1个,特别号未中；未中奖"
+  },
+  {
+    "id": 1798110503427,
+    "type": "双色球",
+    "date": "2026-12-24",
+    "drawDate": "2026-12-24",
+    "issue": "2026148",
+    "myNums": "03 15 16 18 20 32 + 16",
+    "drawNums": "04 13 19 22 23 29 + 13",
+    "cost": 10,
+    "win": 0,
+    "detail": "红中0个，蓝未中；未中奖"
+  },
+  {
+    "id": 1798110536750,
+    "type": "七乐彩",
+    "date": "2026-12-24",
+    "drawDate": "2026-12-25",
+    "issue": "2026149",
+    "myNums": "10 14 18 19 23 27 30",
+    "drawNums": "",
+    "cost": 2,
+    "win": 0,
+    "detail": ""
+  },
+  {
+    "id": 1798110577343,
+    "type": "快乐8",
+    "date": "2026-12-24",
+    "drawDate": "2026-12-24",
+    "issue": "2026344",
+    "myNums": "03 10 17 20 23 37 39 53 74 80",
+    "drawNums": "04 05 06 09 10 11 16 17 27 35 44 48 61 62 65 72 75 78 79 80",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中3个；未中奖"
+  },
+  {
+    "id": 1798209793127,
+    "type": "七星彩",
+    "date": "2026-12-25",
+    "drawDate": "2026-12-25",
+    "issue": "26148",
+    "myNums": "5 8 1 2 1 5 + 8",
+    "drawNums": "9 9 7 8 4 7 + 14",
+    "cost": 2,
+    "win": 0,
+    "detail": "前6位同位中0个(最长连中0位)，特别号未中（你8/开14）；未中奖"
+  },
+  {
+    "id": 1798209836239,
+    "type": "快乐8",
+    "date": "2026-12-25",
+    "drawDate": "2026-12-25",
+    "issue": "2026345",
+    "myNums": "09 23 38 40 46 50 51 53 65 66",
+    "drawNums": "01 08 10 18 24 26 32 34 35 42 47 55 58 63 65 67 68 74 76 80",
+    "cost": 2,
+    "win": 0,
+    "detail": "命中1个；未中奖"
+  },
+  {
+    "id": 1798209870220,
+    "type": "七乐彩",
+    "date": "2026-12-25",
+    "drawDate": "2026-12-25",
+    "issue": "2026149",
+    "myNums": "03 06 07 08 19 26 30",
+    "drawNums": "01 02 03 12 17 21 30 + 09",
+    "cost": 2,
+    "win": 0,
+    "detail": "基本中2个,特别号未中；未中奖"
+  },
+  {
+    "id": 1798209888910,
+    "type": "七乐彩",
+    "date": "2026-12-25",
+    "drawDate": "2026-12-25",
+    "issue": "2026149",
+    "myNums": "10 14 18 19 23 27 30",
+    "drawNums": "01 02 03 12 17 21 30 + 09",
+    "cost": 2,
+    "win": 0,
+    "detail": "基本中1个,特别号未中；未中奖"
+  }
 ];
 
 var DEFAULT_PRED_HISTORY = [
-  {"id":1798181543774,"type":"快乐8","nums":"09 23 38 40 46 50 51 53 65 66","time":"12/25 14:52:23"},
-  {"id":1798181537618,"type":"七乐彩","nums":"03 06 07 08 19 26 30","time":"12/25 14:52:16"},
-  {"id":1798181531323,"type":"七星彩","nums":"5 8 1 2 1 5 + 8","time":"12/25 14:52:10"}
+  {
+    "id": 1798181543774,
+    "type": "快乐8",
+    "nums": "09 23 38 40 46 50 51 53 65 66",
+    "time": "12/25 14:52:23",
+    "status": "待开奖",
+    "issue": "",
+    "strategy": "",
+    "candidates": 0,
+    "used": 0,
+    "form": "",
+    "result": "",
+    "mainHits": null,
+    "specialHits": null
+  },
+  {
+    "id": 1798181537618,
+    "type": "七乐彩",
+    "nums": "03 06 07 08 19 26 30",
+    "time": "12/25 14:52:16",
+    "status": "待开奖",
+    "issue": "",
+    "strategy": "",
+    "candidates": 0,
+    "used": 0,
+    "form": "",
+    "result": "",
+    "mainHits": null,
+    "specialHits": null
+  },
+  {
+    "id": 1798181531323,
+    "type": "七星彩",
+    "nums": "5 8 1 2 1 5 + 8",
+    "time": "12/25 14:52:10",
+    "status": "待开奖",
+    "issue": "",
+    "strategy": "",
+    "candidates": 0,
+    "used": 0,
+    "form": "",
+    "result": "",
+    "mainHits": null,
+    "specialHits": null
+  }
 ];
 
-var KEY='lotto_tool_v52', PRED_KEY='lotto_pred_history_v53';
+var KEY='lotto_tool_v54', PRED_KEY='lotto_pred_history_v54';
 var records=[], predHistory=[], expandedIds={};
 var editingFixId=null;
 
 try{
-  var saved=localStorage.getItem('lotto_tool_v52') || localStorage.getItem('lotto_tool_v51') || localStorage.getItem('lotto_tool_v50');
+  var saved=localStorage.getItem('lotto_tool_v54') || localStorage.getItem('lotto_tool_v52') || localStorage.getItem('lotto_tool_v51') || localStorage.getItem('lotto_tool_v50');
   if(saved) records=JSON.parse(saved);
   else records=DEFAULT_RECORDS.slice();
   localStorage.setItem(KEY, JSON.stringify(records));
 }catch(e){ records=DEFAULT_RECORDS.slice(); }
 
 try{
-  var oldPred=localStorage.getItem(PRED_KEY)||localStorage.getItem('lotto_pred_history_v52');
+  var oldPred=localStorage.getItem(PRED_KEY)||localStorage.getItem('lotto_pred_history_v53')||localStorage.getItem('lotto_pred_history_v52');
   predHistory=oldPred?JSON.parse(oldPred):DEFAULT_PRED_HISTORY.slice();
   localStorage.setItem(PRED_KEY, JSON.stringify(predHistory));
 }catch(e){ predHistory=DEFAULT_PRED_HISTORY.slice(); }
