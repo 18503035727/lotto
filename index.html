@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>彩票记录本</title>
-<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p26-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp26-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2Faa05eb20ff9a49788c811ee1134e2e6a.html%3Flk3s%3D8e244e95%26rcl%3D2026122522485535B76B163563C8440F8F%26rrcfp%3D1860f75c%26x-expires%3D1798814935%26x-signature%3DeRbAtBJCcVTOIwlyc40kDdlNTe4%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+<script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;type=content-script&amp;dmn=p26-flow-sign.byteimg.com&amp;url=https%3A%2F%2Fp26-flow-sign.byteimg.com%2Ftos-cn-i-ik7evvg4ik%2Frc%2Fpc%2Fsuper_tool%2F6d58e13a55a646f0802f295639768aa8.html%3Flk3s%3D8e244e95%26rcl%3D20261225232709BB638B31BFF76D1ABF7C%26rrcfp%3D1860f75c%26x-expires%3D1798817229%26x-signature%3DqPdvqe1pGRmKr%252BoDSzeLioo8KF8%253D&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
 <script type="text/javascript" nonce="7d0e6315df2945a79fd09fd48f9" src="//local.adguard.org?ts=1798167608869&amp;name=AdGuard%20Extra&amp;type=user-script"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FF1A1A'/%3E%3Ctext x='50' y='62' font-size='38' font-weight='100' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,Helvetica Neue,PingFang SC,sans-serif'%3E888%3C/text%3E%3C/svg%3E">
 <script>
@@ -1079,7 +1079,7 @@ function syncAll(){
       ok++;return true;
     }).catch(function(err){fail++;notes.push(r.type+(r.issue?'('+r.issue+')':'')+'：'+err.message);return false;});
   })).then(function(){
-    save();render();
+    save();refreshPredResults();render();renderPredHistory();
     document.getElementById('msg').textContent='更新完成：成功 '+ok+' 条'+(wait?'，未查到 '+wait+' 条':'')+(fail?'，失败 '+fail+' 条':'')+(notes.length?'（'+notes.join('；')+'）':'');
   });
 }
@@ -1181,7 +1181,7 @@ function saveFix(id){
   var raw=input?input.value.trim():'';
   if(!raw){
     r.drawNums='';r.win=0;r.detail='';
-    editingFixId=null;save();render();return;
+    editingFixId=null;save();refreshPredResults();render();renderPredHistory();return;
   }
   var draw=smartFormat(r.type,raw,true);
   var res=autoPrize(r.type,r.myNums,draw);
@@ -1197,7 +1197,7 @@ function saveFix(id){
   }
   r.drawNums=draw;r.win=win;r.detail=res.detail;
   editingFixId=null;
-  save();render();
+  save();refreshPredResults();render();renderPredHistory();
   document.getElementById('msg').textContent='已补开奖并重算：'+res.detail;
 }
 function toggleItem(id){expandedIds[id]=!expandedIds[id];if(editingFixId&&editingFixId!==id)editingFixId=null;render();}
@@ -1635,17 +1635,35 @@ function inferPredIssue(type,target){
   var delta=countDrawDays(base.date,target,type);
   return String(num+delta);
 }
+function predDateKey(v){return String(v||'').replace(/\D/g,'').slice(0,8);}
+function findPredDraw(item){
+  var typeName=item.type;
+  var candidates=records.filter(function(r){return r.type===typeName&&r.drawNums;});
+  if(item.issue){
+    var byIssue=candidates.find(function(r){return issueTail(r.issue)===issueTail(item.issue);});
+    if(byIssue)return {draw:byIssue.drawNums,issue:byIssue.issue,date:byIssue.drawDate||byIssue.date};
+  }
+  if(item.time){
+    var mm=String(item.time).match(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if(mm){
+      var month=Number(mm[1]),day=Number(mm[2]);
+      var byDate=candidates.find(function(r){
+        var rd=predDateKey(r.drawDate||r.date);
+        return rd.length===8&&Number(rd.slice(4,6))===month&&Number(rd.slice(6,8))===day;
+      });
+      if(byDate)return {draw:byDate.drawNums,issue:byDate.issue,date:byDate.drawDate||byDate.date};
+    }
+  }
+  return null;
+}
 function matchPrediction(item){
   var typeName=item.type;
   var code=typeCodeByName(typeName);
   if(!code)return null;
-  var draw='';
-  if(item.issue){
-    var rec=records.find(function(r){return r.type===typeName&&issueTail(r.issue)===issueTail(item.issue)&&r.drawNums;});
-    if(rec)draw=rec.drawNums;
-  }
-  if(!draw){
-    var hit=(BUILTIN_DB[typeName]||[]).find(function(h){return item.issue&&issueTail(h.issue)===issueTail(item.issue)&&h.drawNums;});
+  var found=findPredDraw(item);
+  var draw=found?found.draw:'';
+  if(!draw&&item.issue){
+    var hit=(BUILTIN_DB[typeName]||[]).find(function(h){return issueTail(h.issue)===issueTail(item.issue)&&h.drawNums;});
     if(hit)draw=hit.drawNums;
   }
   if(!draw)return null;
@@ -1663,7 +1681,25 @@ function matchPrediction(item){
     mainHits=p.left.filter(function(n){return d.left.indexOf(n)>=0;}).length;
     detail='命中'+mainHits+'个';
   }
-  return {draw:draw,mainHits:mainHits,specialHits:specialHits,detail:detail};
+  return {draw:draw,mainHits:mainHits,specialHits:specialHits,detail:detail,issue:found?found.issue:'',date:found?found.date:''};
+}
+function refreshPredResults(){
+  var changed=false;
+  predHistory.forEach(function(item){
+    if(item.status==='已开奖')return;
+    var matched=matchPrediction(item);
+    if(matched){
+      item.status='已开奖';
+      item.result=matched.detail;
+      item.mainHits=matched.mainHits;
+      item.specialHits=matched.specialHits;
+      if(!item.issue&&matched.issue)item.issue=matched.issue;
+      if(!item.drawDate&&matched.date)item.drawDate=matched.date;
+      changed=true;
+    }
+  });
+  if(changed)savePred();
+  return changed;
 }
 function parsePredNums(text,typeName){
   if(typeName==='七星彩'){
@@ -1812,7 +1848,7 @@ function migratePredHistory(){
   if(changed)savePred();
 }
 
-migrateRecords();migratePredHistory();render();renderPredHistory();
+migrateRecords();migratePredHistory();refreshPredResults();render();renderPredHistory();
 </script>
 </body>
 </html>
