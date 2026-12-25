@@ -41,7 +41,7 @@ h1{font-size:26px;color:#FF3B30;margin:0 0 12px;text-align:center;letter-spacing
 .today-draws{font-size:18px;font-weight:500;color:#FF3B30;line-height:1.5}
 .card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:16px;padding:14px 15px;margin-bottom:14px;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.05)}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card-title{font-size:20px;font-weight:500;color:#FF3B30}
+.card-title{font-size:20px;font-weight:500;color:#FF3B30;cursor:pointer;flex:1;padding:4px 0;user-select:none}
 .toggle-all-btn{width:auto;margin:0;padding:6px 13px;font-size:15px;background:#FFE9E7;color:#FF3B30;border:1px solid #FFD1CD;border-radius:16px;font-weight:500;flex-shrink:0}
 .card-body{margin-top:12px;padding-top:12px;border-top:1px dashed #FFE1DE;color:#000000;font-weight:500;font-size:18px}
 .hidden{display:none!important}
@@ -103,7 +103,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">累计净盈亏</span>
+    <span class="card-title" onclick="toggleSection(this)">累计净盈亏</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -115,7 +115,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">号码预测</span>
+    <span class="card-title" onclick="toggleSection(this)">号码预测</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -136,7 +136,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">预测记录</span>
+    <span class="card-title" onclick="toggleSection(this)">预测记录</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -146,7 +146,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">购彩及开奖</span>
+    <span class="card-title" onclick="toggleSection(this)">购彩及开奖</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -174,7 +174,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">购彩明细</span>
+    <span class="card-title" onclick="toggleSection(this)">购彩明细</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -184,7 +184,7 @@ button.btn2:active{opacity:.85}
 
 <div class="card">
   <div class="card-head">
-    <span class="card-title">数据备份</span>
+    <span class="card-title" onclick="toggleSection(this)">数据备份</span>
     <button class="toggle-all-btn" onclick="toggleSection(this)">全部展开</button>
   </div>
   <div class="card-body hidden">
@@ -195,11 +195,20 @@ button.btn2:active{opacity:.85}
 </div>
 
 <script>
-function toggleSection(btn){
-  var body=btn.closest('.card').querySelector('.card-body');
+function toggleSection(el){
+  var card=el.closest('.card');
+  if(!card)return;
+  var body=card.querySelector('.card-body');
+  var btn=card.querySelector('.toggle-all-btn');
+  if(!body)return;
   var hidden=body.classList.contains('hidden');
-  if(hidden){ body.classList.remove('hidden'); btn.textContent='全部折叠'; }
-  else { body.classList.add('hidden'); btn.textContent='全部展开'; }
+  if(hidden){
+    body.classList.remove('hidden');
+    if(btn)btn.textContent='全部折叠';
+  }else{
+    body.classList.add('hidden');
+    if(btn)btn.textContent='全部展开';
+  }
 }
 
 var DEFAULT_RECORDS = [
@@ -237,19 +246,21 @@ var DEFAULT_PRED_HISTORY = [
   {"id":1798105583332,"type":"双色球","nums":"03 15 16 18 20 32 + 16","time":"12/24 17:46:22","note":"多因子综合"}
 ];
 
-var KEY='lotto_tool_v50', PRED_KEY='lotto_pred_history_v50';
+var KEY='lotto_tool_v51', PRED_KEY='lotto_pred_history_v51';
 var records=[], predHistory=[], expandedIds={};
 var editingFixId=null;
 
 try{
-  var saved=localStorage.getItem('lotto_tool_v49') || localStorage.getItem('lotto_tool_v48');
+  var saved=localStorage.getItem('lotto_tool_v50') || localStorage.getItem('lotto_tool_v49') || localStorage.getItem('lotto_tool_v48');
   if(saved) records=JSON.parse(saved);
-  else { records=DEFAULT_RECORDS.slice(); }
+  else records=DEFAULT_RECORDS.slice();
   localStorage.setItem(KEY, JSON.stringify(records));
 }catch(e){ records=DEFAULT_RECORDS.slice(); }
 
 try{
-  predHistory=DEFAULT_PRED_HISTORY.slice();
+  var savedP=localStorage.getItem('lotto_pred_history_v50') || localStorage.getItem('lotto_pred_history_v49');
+  if(savedP) predHistory=JSON.parse(savedP);
+  else predHistory=DEFAULT_PRED_HISTORY.slice();
   localStorage.setItem(PRED_KEY, JSON.stringify(predHistory));
 }catch(e){ predHistory=DEFAULT_PRED_HISTORY.slice(); }
 
