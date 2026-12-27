@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;height:100vh;background:#eee">
+<img id="img" width="180" height="180">
+<a id="dl" download="icon.png" style="position:fixed;bottom:30px;padding:10px 20px;background:#FF1A1A;color:#fff;border-radius:10px;text-decoration:none">点击下载 icon.png</a>
+<script>
+const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+x.fillStyle='#FF1A1A';x.fillRect(0,0,180,180);
+x.fillStyle='#fff';x.font='100 96px -apple-system,"Helvetica Neue",Arial,sans-serif';
+x.textAlign='center';x.textBaseline='middle';x.fillText('888',90,94);
+img.src=dl.href=c.toDataURL('image/png');
+</script>
